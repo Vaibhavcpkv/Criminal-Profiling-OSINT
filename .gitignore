@@ -1,0 +1,220 @@
+# ============================================
+# OSINT Profiler - .gitignore
+# ============================================
+
+# ==================== PYTHON ====================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# ==================== DATABASE ====================
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+app.db
+suspects.db
+osint.db
+osint_profiler.db
+
+# Database backups
+*.db.backup
+*.sqlite.backup
+
+# ==================== REPORTS & OUTPUTS ====================
+# Generated reports (keep folder structure, ignore files)
+reports/*.pdf
+reports/*.html
+reports/*.json
+exports/*.json
+exports/*.csv
+
+# Specific output patterns
+OSINT_Report_*.pdf
+UNIFIED_Batch_Report_*.pdf
+OSINT_Export_*.json
+timeline_*.html
+suspect_*_graph.html
+batch_graph_*.html
+Batch-Timeline-*.htm
+
+# ==================== CONFIG & SECRETS ====================
+# Configuration with sensitive data
+config.ini
+
+# API keys and secrets (backup patterns)
+*.env
+.env.local
+.env.*.local
+secrets.json
+
+# ==================== IDE & EDITORS ====================
+# Visual Studio Code
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+.idea_modules/
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+*.swp
+*.swo
+*~
+.*.swp
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ==================== OPERATING SYSTEM ====================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+
+# ==================== LOGS ====================
+# Log files
+*.log
+logs/
+*.log.*
+*.log.backup
+
+# System logs
+osint_profiler.log
+app.log
+error.log
+debug.log
+
+# ==================== TEMPORARY FILES ====================
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+~*
+
+# Cache
+*.cache
+.cache/
+
+# ==================== PROJECT SPECIFIC ====================
+# ChromeDriver / Selenium
+chromedriver.exe
+geckodriver.exe
+*.crx
+
+# Tor Browser (if downloaded)
+tor-browser/
+tor/
+
+# Data directory (if contains sensitive info)
+data/*.db
+data/*.sqlite
+
+# Test outputs
+test_*.pdf
+test_*.json
+test_output/
+
+# Screenshots (if any)
+screenshots/
+*.png
+*.jpg
+*.jpeg
+
+# ==================== DOCUMENTATION ====================
+# Exclude large documentation files (optional)
+# docs/_build/
+# *.pdf (commented - you might want PDFs in docs/)
+
+# ==================== KEEP THESE FILES ====================
+# Force include important files even if patterns match
+!README.md
+!requirements.txt
+!.gitignore
+!LICENSE
+
+# Keep example/template files
+!config/config.ini.example
+!reports/.gitkeep
+!exports/.gitkeep
+!logs/.gitkeep
