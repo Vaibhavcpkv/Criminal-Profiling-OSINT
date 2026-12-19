@@ -62,12 +62,24 @@ Want to run **OSINT Profiler** immediately without installing Python or coding t
 - **Python 3.11 – 3.13**
 
 ### 1. Clone & Install
+
+**Windows (PowerShell):**
 ```powershell
 git clone https://github.com/Vaibhavcpkv/Criminal-Profiling-OSINT.git
 cd Criminal-Profiling-OSINT
 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**Linux / macOS (Bash):**
+```bash
+git clone https://github.com/Vaibhavcpkv/Criminal-Profiling-OSINT.git
+cd Criminal-Profiling-OSINT
+
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
