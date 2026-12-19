@@ -1,0 +1,32 @@
+# Minimal dependencies for running the test suite in CI.
+# Does NOT include heavy packages (torch, deepface, TF, Selenium, PyQt6)
+# since those modules are tested via mocking.
+
+# Core test framework
+pytest>=9.0
+pytest-cov>=7.0
+pytest-html>=4.0
+pytest-mock>=3.14
+
+# Auth / security (used in app/auth.py)
+argon2-cffi>=23.1.0
+pyotp>=2.9.0
+
+# Database ORM (used in app/models.py, app/save.py)
+SQLAlchemy>=2.0
+
+# HTTP (used throughout modules — mocked in tests but imported)
+requests>=2.31.0
+
+# Phone / network parsing
+phonenumbers>=8.13
+dnspython>=2.4
+
+# Domain WHOIS
+python-whois>=0.9
+
+# Image helpers (imported in exif_extractor.py)
+Pillow>=10.0
+
+# QR code (imported in app/auth.py for TOTP setup)
+qrcode[pil]>=7.4

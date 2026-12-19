@@ -1,0 +1,38 @@
+# OSINT Profiler v2.0 — tool configuration
+
+[tool.bandit]
+skips = ["B101", "B311", "B324"]
+severity = "medium"
+exclude_dirs = [".venv", "venv", "tests", "build", "dist"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [
+    ".venv",
+    "venv",
+    "build",
+    "dist",
+    ".benchmarks",
+]
+
+[tool.ruff.lint]
+# E = pycodestyle errors, F = pyflakes, W = warnings, I = isort
+select = ["E", "F", "W", "I"]
+ignore = [
+    "E501",   # line too long — handled by ruff-format
+    "F401",   # unused imports — too many intentional re-exports
+    "W291",   # trailing whitespace — handled by pre-commit-hooks
+    "E402",   # module import not at top — necessary for sys.modules stubs in tests
+    "E702",   # multiple statements on one line — intentional in animation helpers
+    "F841",   # local variable assigned but never used — existing code, not security-relevant
+    "E741",   # ambiguous variable name (l/O/I) — existing code convention
+    "E722",   # bare except — existing code, covered by test suite
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F811"]          # redefinition of unused name (fixture overrides)
+"config/__init__.py" = ["F403"]  # star import is intentional re-export
+
+[tool.pytest.ini_options]
+# Pytest config lives in pytest.ini — this section left empty intentionally

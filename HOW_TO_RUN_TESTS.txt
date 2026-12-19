@@ -1,0 +1,136 @@
+================================================================
+ OSINT PROFILER v2.0 — UNIT TEST SUITE — HOW TO RUN
+================================================================
+
+This package contains a full IEEE 829-aligned unit test suite for
+OSINT Profiler v2.0, along with the generated execution reports
+and formal test documentation.
+
+----------------------------------------------------------------
+ 1. CONTENTS
+----------------------------------------------------------------
+
+tests/                         -- 15 pytest files, 267 test cases
+    conftest.py                -- Shared fixtures (in-memory DB, fake HTTP,
+                                  SessionLocal monkey-patching)
+    test_input_classifier.py   -- Input validator / sanitizer tests
+    test_entity_extractor.py   -- Regex entity extraction tests
+    test_database.py           -- ORM (Suspect, Finding, User) persistence
+    test_auth.py               -- Argon2id + TOTP authentication
+    test_phone_profiler.py     -- Phone normalization + API mocking
+    test_ip_profiler.py        -- IP enrichment (ipinfo/Shodan mocks)
+    test_domain_profiler.py    -- Domain DNS/WHOIS/crt.sh
+    test_email_profiler.py     -- Email profile (HIBP/Gravatar mocks)
+    test_intelligence_summarizer.py -- Risk scoring engine
+    test_correlation_engine.py -- Cross-suspect correlation
+    test_json_exporter.py      -- JSON export formatting
+    test_search_history.py     -- Search history persistence
+    test_profile_comparator.py -- Profile comparison logic
+    test_timeline_helpers.py   -- Timeline generator helpers
+    test_exif_gps_helpers.py   -- EXIF GPS coordinate parsing
+
+test_reports/                  -- Generated on each pytest run
+    report.html                -- pytest-html self-contained report
+    coverage_html/index.html   -- Line-level coverage report
+
+test_documents/                -- Formal IEEE 829 documents (DOCX)
+    Unit_Test_Plan.docx               -- IEEE 829 Section 4: Test Plan
+    Test_Case_Specification.docx      -- IEEE 829 Section 6: Test Cases
+    Test_Summary_Report.docx          -- IEEE 829 Section 9: Summary Report
+
+pytest.ini                     -- pytest configuration
+run_tests.bat                  -- One-click Windows test runner
+HOW_TO_RUN_TESTS.txt           -- This file
+
+----------------------------------------------------------------
+ 2. PREREQUISITES
+----------------------------------------------------------------
+
+Python 3.11+ with the OSINT Profiler project already set up
+(i.e. `.venv` exists and `requirements.txt` installed).
+
+Required additional packages (install once):
+
+    .venv\Scripts\pip install pytest pytest-html pytest-cov pytest-mock
+
+----------------------------------------------------------------
+ 3. RUNNING THE TESTS
+----------------------------------------------------------------
+
+Option A (recommended) -- one-click:
+
+    run_tests.bat
+
+Option B -- manual:
+
+    .venv\Scripts\activate
+    python -m pytest tests/
+
+Option C -- with full reports (same as run_tests.bat does):
+
+    .venv\Scripts\activate
+    python -m pytest tests/ ^
+        --html=test_reports/report.html --self-contained-html ^
+        --cov=app --cov=modules --cov=utils --cov=core ^
+        --cov-report=html:test_reports/coverage_html ^
+        -v
+
+----------------------------------------------------------------
+ 4. EXPECTED RESULT
+----------------------------------------------------------------
+
+    267 passed in ~25 seconds
+
+If any test fails, open test_reports/report.html for a visual
+breakdown of which test failed and the full traceback.
+
+----------------------------------------------------------------
+ 5. VIEWING REPORTS
+----------------------------------------------------------------
+
+After a run, open in a browser:
+
+    test_reports/report.html           <-- pass/fail summary
+    test_reports/coverage_html/index.html  <-- line coverage
+
+----------------------------------------------------------------
+ 6. FORMAL DOCUMENTATION
+----------------------------------------------------------------
+
+The three DOCX files under test_documents/ are IEEE 829-aligned
+deliverables that can be printed or exported to PDF:
+
+    * Unit_Test_Plan.docx
+        Identifier, scope, test items, features tested / not
+        tested, approach, pass/fail criteria, suspension
+        criteria, deliverables, environment, responsibilities,
+        schedule, risks, and approvals.
+
+    * Test_Case_Specification.docx
+        Catalogue of ~140 documented test cases with unique IDs
+        (TC-VAL-01, TC-PHN-01, ... TC-EXF-07), grouped by module,
+        each with purpose, inputs, and expected outputs.
+
+    * Test_Summary_Report.docx
+        Execution results, pass/fail counts per file, coverage
+        table, defects section, evaluation and recommendation.
+
+Edit the cover pages to add your name, guide's name, and
+institution before submission.
+
+----------------------------------------------------------------
+ 7. NOTES
+----------------------------------------------------------------
+
+* All external APIs (HIBP, Shodan, Numverify, IPQS, ipinfo,
+  Gravatar, crt.sh) are mocked via pytest monkeypatch. No
+  internet connection is required to run the suite.
+
+* Each test that touches the database gets a fresh in-memory
+  SQLite instance, so tests are isolated and do not affect
+  profiler.db.
+
+* The legacy tests/test_final_audit.py (unittest-based) is
+  intentionally excluded via pytest.ini `norecursedirs`.
+
+================================================================

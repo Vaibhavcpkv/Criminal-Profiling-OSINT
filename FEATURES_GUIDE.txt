@@ -1,0 +1,1035 @@
+================================================================================
+              OSINT PROFILER v2.0 — COMPLETE FEATURES GUIDE
+================================================================================
+
+  This document covers every feature of the OSINT Profiler tool.
+  Written in simple language so anyone can understand what the tool
+  does and how each feature works.
+
+
+================================================================================
+  WHAT IS OSINT PROFILER?
+================================================================================
+
+  OSINT Profiler is a desktop application (Windows) that collects publicly
+  available information about a person, email, phone number, IP address,
+  domain, or website from the internet. It pulls data from 30+ platforms
+  (social media, breach databases, dark web, etc.) and puts everything
+  together in one place. You can generate reports, graphs, timelines,
+  and compare profiles of different targets.
+
+  Think of it as a search engine — but instead of showing web pages, it
+  goes to each platform (Twitter, Reddit, GitHub, Instagram, etc.), grabs
+  the relevant data, and presents it all in an organized way.
+
+
+================================================================================
+  TABLE OF CONTENTS
+================================================================================
+
+  1.  SCAN TYPES (What Can You Search For?)
+  2.  SOCIAL MEDIA MODULES (Platform-by-Platform)
+  3.  SPECIALIZED PROFILERS (Deep Analysis)
+  4.  IMAGE RECON (Reverse Image Search)
+  5.  INTELLIGENCE BRIEF (Auto-Generated Summary)
+  6.  REPORTS & EXPORTS
+  7.  BATCH SCANNING (Multiple Targets at Once)
+  8.  HISTORY & DATABASE
+  9.  PROFILE COMPARISON
+  10. SETTINGS & CONFIGURATION
+  11. USER ACCOUNTS & SECURITY
+  12. LOGGING & MONITORING
+  13. SMART FEATURES (Behind the Scenes)
+  14. USER INTERFACE OVERVIEW
+
+
+================================================================================
+  1. SCAN TYPES — WHAT CAN YOU SEARCH FOR?
+================================================================================
+
+  The tool automatically detects what you typed in the search box and
+  runs the right set of modules for that type. You don't have to tell
+  it whether you're searching for an email or a phone number — it
+  figures it out on its own.
+
+  Supported input types:
+
+  USERNAME
+  --------
+  Type any username (like "john_doe123") and the tool will search for
+  that username across 20+ social media platforms plus 500+ websites
+  using the Sherlock module. It checks Twitter, Reddit, GitHub,
+  Instagram, Snapchat, Telegram, Discord, Twitch, LinkedIn, Pinterest,
+  and many more.
+
+  EMAIL ADDRESS
+  -------------
+  Type an email address (like "john@example.com") and the tool will
+  check if that email has been involved in any data breaches, look up
+  the email's reputation, check the domain's registration info, and
+  search the web for mentions of that email.
+
+  PHONE NUMBER
+  ------------
+  Type a phone number (with country code like +1234567890 or without)
+  and the tool will identify the carrier, location, check if it's a
+  VoIP/prepaid number, look for fraud scores, and check if the number
+  is linked to WhatsApp, Telegram, or Truecaller.
+
+  IP ADDRESS
+  ----------
+  Type an IP address (like "192.168.1.1" or an IPv6 address) and the
+  tool will show its geographic location, internet provider, open ports
+  and services, abuse history, and hosting information.
+
+  DOMAIN NAME
+  -----------
+  Type a domain name (like "example.com") and the tool will show who
+  registered it, when it was registered, DNS records, mail servers,
+  and will also automatically scan the domain's IP address.
+
+  URL (Website Link)
+  ------------------
+  Type a full URL (like "https://example.com/page") and the tool will
+  analyze that specific webpage, extract metadata, and look for
+  related information.
+
+
+================================================================================
+  2. SOCIAL MEDIA MODULES — PLATFORM BY PLATFORM
+================================================================================
+
+  When you search for a username, the tool checks all of these platforms
+  at the same time (in parallel, so it's fast). Each platform is a
+  separate "module" that you can turn on or off from the Settings page.
+
+  TWITTER / X
+  -----------
+  Searches for the username on Twitter. Grabs the user's bio, profile
+  picture URL, follower count, following count, tweet count, and
+  recent tweets. Uses a browser-based scraper (Selenium) so no API
+  key is required, but having a Twitter API key gives better results.
+
+  REDDIT
+  ------
+  Searches for the username on Reddit. Shows the user's karma score,
+  account age, recent posts and comments, and the communities (subreddits)
+  they are active in. Requires Reddit API credentials (Client ID and
+  Client Secret) for full functionality.
+
+  GITHUB
+  ------
+  Searches for the username on GitHub. Shows public repositories, bio,
+  location, email (if public), follower/following count, stars received,
+  and contribution activity. Works without an API key but having a
+  GitHub Token avoids rate limits.
+
+  INSTAGRAM
+  ---------
+  Searches for the username on Instagram. Shows bio, follower/following
+  count, post count, and profile picture. Uses browser-based scraping.
+  Having an Instagram username set in settings helps avoid login walls.
+
+  SNAPCHAT
+  --------
+  Checks if the username exists on Snapchat. Shows profile availability
+  and basic public information if found.
+
+  TELEGRAM
+  --------
+  Checks if the username exists on Telegram. Verifies if the username
+  is registered as a user, group, or channel.
+
+  DISCORD
+  -------
+  Checks if the username is registered on Discord. Shows registration
+  status and basic profile info.
+
+  TWITCH
+  ------
+  Searches for the username on Twitch. Shows follower count, streaming
+  status, channel description, and recent stream info.
+
+  LINKEDIN
+  --------
+  Searches for the username on LinkedIn. Shows job title, company,
+  location, education, and connections. Requires a LinkedIn session
+  cookie (li_at) set in settings — this is a cookie you copy from
+  your browser after logging into LinkedIn.
+
+  PINTEREST
+  ---------
+  Searches for the username on Pinterest. Shows boards, pins, and
+  interests.
+
+  SHERLOCK (500+ Websites)
+  ------------------------
+  This is the big one. Sherlock checks the username across 500+ websites
+  and platforms all at once. It finds where that username is registered —
+  from major sites like YouTube, Facebook, and TikTok to niche forums
+  and services. Results are saved in the exports/sherlock/ folder.
+
+
+================================================================================
+  3. SPECIALIZED PROFILERS — DEEP ANALYSIS
+================================================================================
+
+  Beyond social media, the tool has specialized modules that dig deeper
+  into specific types of data.
+
+  BREACH AGGREGATOR (Data Breach Check)
+  -------------------------------------
+  Checks if an email or username has been exposed in known data breaches.
+  Uses multiple sources:
+
+  - Have I Been Pwned (HIBP): The world's largest database of breached
+    accounts. Shows which breaches the email appeared in, what data was
+    exposed (passwords, addresses, etc.), and when the breach happened.
+    Requires an HIBP API key.
+
+  - IntelX (Intelligence X): Searches deep web and dark web databases
+    for exposed credentials, leaked documents, and paste dumps.
+    Requires an IntelX API key.
+
+  EMAIL PROFILER
+  --------------
+  Deep analysis of an email address:
+  - Breach check (HIBP)
+  - Email reputation score (is it spammy or legitimate?)
+  - Domain WHOIS information (who owns the email's domain?)
+  - MX record validation (are the mail servers real?)
+  - Reverse email lookup (web search for other accounts using that email)
+
+  PHONE PROFILER
+  --------------
+  Deep analysis of a phone number:
+  - Carrier identification (Airtel, Jio, AT&T, Vodafone, etc.)
+  - Location detection (city, state, country)
+  - VoIP detection (is it a real phone or internet number?)
+  - Prepaid vs postpaid detection
+  - Fraud score (how likely is this number used for scams?)
+  - Active status (is the number currently in service?)
+  - Leaked data check (has this number appeared in data leaks?)
+  - WhatsApp check (is this number on WhatsApp?)
+  - Telegram check (is this number on Telegram?)
+  - Truecaller lookup link
+  - Owner name search (searches the web for the phone owner)
+
+  Supports automatic country detection for India (+91), USA (+1),
+  UK (+44), Australia (+61), and Germany (+49).
+
+  IP PROFILER
+  -----------
+  Deep analysis of an IP address:
+  - Geographic location (country, city, coordinates)
+  - Internet Service Provider (ISP) name
+  - Organization / hosting company
+  - Open ports and running services (via Shodan)
+  - Abuse history and blacklist status (via AbuseIPDB)
+  - ASN (Autonomous System Number) information
+  - Reverse DNS lookup
+  - Hostname resolution
+
+  DOMAIN PROFILER
+  ---------------
+  Deep analysis of a domain name:
+  - WHOIS data (registrant name, organization, registration date,
+    expiry date, nameservers)
+  - DNS records (A, MX, NS, CNAME, TXT, SOA)
+  - IP address resolution
+  - Mail server enumeration
+  - Automatically runs the IP Profiler on the domain's IP address
+
+  URL ANALYZER
+  ------------
+  Analysis of a specific webpage URL:
+  - Page title and metadata extraction
+  - Technology detection
+  - Related link discovery
+
+  PASTEBIN SCANNER
+  ----------------
+  Searches paste-dump sites (like Pastebin, Ghostbin, etc.) for
+  mentions of the target username, email, or phone number. These sites
+  are often used to dump stolen data, leaked credentials, or share
+  information anonymously.
+
+  DARK WEB CHECKER
+  ----------------
+  Searches dark web forums and marketplaces for mentions of the target.
+  Requires Tor to be running on your system (connects through a Tor
+  proxy, default: 127.0.0.1 port 9150). If Tor is not running, this
+  module is automatically skipped.
+
+  WEB SEARCH (General Web Mentions)
+  ---------------------------------
+  Searches the general web for any mentions of the target. Uses two
+  methods:
+  - Primary: Brave Search API (if you have a Brave API key configured)
+  - Fallback: DuckDuckGo HTML scraping (works without any API key)
+
+  This catches mentions on blogs, forums, news articles, and other
+  websites that aren't covered by the specific platform modules.
+
+
+================================================================================
+  4. IMAGE RECON — REVERSE IMAGE SEARCH & ANALYSIS
+================================================================================
+
+  The Image Recon page is a dedicated section of the tool for analyzing
+  images. You can drag-and-drop an image file or paste an image URL.
+
+  The tool runs up to 12 analysis engines on your image, all at the
+  same time:
+
+  EXIF & HASH ANALYSIS (Always runs, no API key needed)
+  -----------------------------------------------------
+  Extracts hidden metadata from the image file:
+  - Camera model and settings (aperture, shutter speed, ISO)
+  - Date and time the photo was taken
+  - GPS coordinates (if the camera had location services on)
+  - Software used to edit the image
+  - Image hash (MD5, SHA256) for duplicate detection
+  - Perceptual hash (finds visually similar images even if resized)
+
+  YANDEX REVERSE IMAGE SEARCH
+  ----------------------------
+  Searches Yandex (Russian search engine) for visually similar images.
+  Yandex is often better than Google for finding faces and identifying
+  people. Uses SerpApi (requires SerpApi key) or falls back to browser-
+  based scraping if no key is available.
+
+  GOOGLE LENS
+  -----------
+  Uses Google Lens to find matching images, identify objects, and find
+  where the image appears online. Requires a SerpApi key (same key
+  as Yandex).
+
+  GOOGLE VISION API
+  -----------------
+  Google's AI-powered image analysis. Detects objects, text, landmarks,
+  logos, and faces in the image. Can identify the content of a photo
+  with high accuracy. Requires Google Cloud Vision API credentials.
+
+  TINEYE
+  ------
+  Searches TinEye's database of billions of indexed images to find
+  exact and modified copies of your image across the web. Shows where
+  the image first appeared and how it has been used. Requires a TinEye
+  API key, or opens in browser if no key.
+
+  FACE ANALYSIS (Optional — Heavy)
+  --------------------------------
+  Uses AI (DeepFace) to detect faces in the image and analyze them for:
+  - Age estimation
+  - Gender prediction
+  - Emotion detection
+  - Ethnicity estimation
+  This is turned off by default because it requires large AI model
+  downloads (TensorFlow/PyTorch). Turn it on in Settings > Image Recon.
+
+  ERROR LEVEL ANALYSIS (ELA)
+  --------------------------
+  Detects if an image has been digitally manipulated (Photoshopped).
+  Works by analyzing JPEG compression artifacts — edited areas show
+  different error levels than original areas. No API key needed.
+
+  OCR TEXT EXTRACTION
+  -------------------
+  Reads any text visible in the image (signs, documents, screenshots,
+  etc.) and extracts it as searchable text. Uses Tesseract OCR or
+  EasyOCR. No API key needed.
+
+  AI-GENERATED IMAGE DETECTION
+  ----------------------------
+  Analyzes the image to determine if it was created by AI (like
+  Midjourney, DALL-E, Stable Diffusion). Looks for telltale patterns
+  that AI-generated images have. No API key needed.
+
+  STEGANOGRAPHY DETECTION
+  -----------------------
+  Checks if there is hidden data embedded inside the image. Steganography
+  is the practice of hiding secret messages or files inside normal-looking
+  images. No API key needed.
+
+  GEOLOCATION
+  -----------
+  Tries to determine where a photo was taken:
+  - From EXIF GPS data (if available in the image metadata)
+  - Using GeoCLIP visual geolocation (AI that guesses the location by
+    looking at the scenery, buildings, vegetation, etc.)
+  No API key needed.
+
+  FACE MATCH (Optional)
+  ---------------------
+  Compares faces in the image against a reference photo you provide.
+  Uses ArcFace face recognition to determine if two photos show the
+  same person. Turned off by default. Turn it on in Settings > Image
+  Recon.
+
+
+================================================================================
+  5. INTELLIGENCE BRIEF — AUTO-GENERATED SUMMARY
+================================================================================
+
+  After a scan completes, the tool automatically generates an
+  "Intelligence Brief" — a scored, ranked summary of all findings.
+  This is accessible from the "Intel Brief" tab in the navigation bar.
+
+  The Intelligence Brief includes:
+
+  RISK SCORE (0-100)
+  ------------------
+  A calculated threat score based on the sensitivity of findings.
+  The scoring system works like this:
+  - Critical findings (data breaches, leaked credentials, dark web
+    mentions) = highest points
+  - High findings (home address, email, phone number exposed) = high
+    points
+  - Medium findings (social profiles, usernames, bios) = moderate points
+  - Low findings (web mentions, public posts) = few points
+
+  The score is classified as:
+  - Minimal (0-15)   — Very little public exposure
+  - Low (16-35)      — Limited online presence
+  - Medium (36-60)   — Moderate digital footprint
+  - High (61-80)     — Significant online exposure
+  - Critical (81-100) — Severe exposure with sensitive data leaked
+
+  CONFIRMED IDENTITY CLUSTER
+  --------------------------
+  Shows all confirmed pieces of identity found across sources:
+  - Names (real names found on different platforms)
+  - Emails (email addresses discovered)
+  - Phones (phone numbers linked to the target)
+  - Usernames (all usernames associated with the target)
+  - Locations (cities, countries mentioned in profiles)
+
+  DIGITAL FOOTPRINT
+  -----------------
+  Statistics summary:
+  - Total platforms where the target was found
+  - Total number of findings collected
+  - Confidence breakdown (high / medium / low confidence findings)
+  - Category breakdown (social, breach, dark web, infrastructure,
+    professional, image recon)
+
+  TOP RISK INDICATORS
+  -------------------
+  The most concerning findings, ranked by severity. Each risk indicator
+  shows:
+  - Severity level (Critical / High / Medium / Low)
+  - Headline (what was found)
+  - Detail (specifics about the finding)
+  - Source (which platform or database reported it)
+
+  CROSS-SOURCE CORROBORATIONS
+  ---------------------------
+  When the same piece of information is confirmed by 2 or more
+  independent sources, it's listed here. For example, if both GitHub
+  and LinkedIn show the same email address, that's a corroboration.
+  These are the most reliable findings.
+
+  NOTABLE PATTERNS
+  ----------------
+  Interesting patterns detected in the data, such as:
+  - Same username used across many platforms
+  - Activity on dark web forums
+  - Multiple data breach exposures
+  - Geographic inconsistencies
+
+
+================================================================================
+  6. REPORTS & EXPORTS
+================================================================================
+
+  After running a scan, you can generate several types of reports.
+  The buttons for these are in the scan page toolbar.
+
+  PDF REPORT
+  ----------
+  Generates a professional PDF intelligence report. Includes:
+  - Suspect profile header (target, type, scan date)
+  - Threat score gauge (visual 0-100 scale with color coding)
+  - Confidence distribution pie chart (High / Medium / Low breakdown)
+  - Source breakdown bar chart (findings per platform)
+  - Complete findings table (every piece of data found, organized
+    by source, with confidence levels)
+  - Source categories color-coded (social = blue, breach = red,
+    dark web = purple, infrastructure = gray, professional = green,
+    image recon = teal)
+  - Timestamp of report generation
+
+  Saved in the "reports" folder next to the .exe file.
+
+  JSON EXPORT
+  -----------
+  Exports all findings as a structured JSON file. This is useful if
+  you want to:
+  - Import the data into another tool
+  - Process it with a script
+  - Share raw data with a team member
+  - Feed it into a SIEM (Security Information and Event Management)
+    system
+
+  Saved in the "exports" folder next to the .exe file.
+
+  JSON PREVIEW
+  ------------
+  Shows the JSON data in a popup window inside the app, so you can
+  quickly look at the raw data without exporting a file.
+
+  NETWORK GRAPH (Relationship Map)
+  --------------------------------
+  Generates an interactive relationship graph that shows how all
+  the findings connect to each other. The target is the central node,
+  and all findings branch out from it like a web. You can:
+  - Zoom in and out
+  - Drag nodes around
+  - Hover over nodes to see details
+  - See the strength of connections
+
+  Opens in the built-in web browser view. Uses D3.js and pyvis for
+  the visualization.
+
+  TIMELINE (Chronological View)
+  -----------------------------
+  Generates a chronological timeline showing when findings were
+  discovered. Useful for seeing the pattern of a target's online
+  activity over time. Shows findings grouped by date with source
+  breakdown. Opens in the built-in web browser view using Plotly
+  charts.
+
+
+================================================================================
+  7. BATCH SCANNING — MULTIPLE TARGETS AT ONCE
+================================================================================
+
+  Instead of scanning one target at a time, you can scan multiple
+  targets in a single batch. Click the "Batch" button in the toolbar
+  to open the batch input dialog.
+
+  HOW TO USE BATCH INPUT
+  ----------------------
+  Type one target per line. You can mix different types:
+
+      john_doe
+      jane@example.com
+      +1234567890
+      192.168.1.1
+      example.com
+
+  Or specify the type explicitly:
+
+      username: john_doe
+      email: jane@example.com
+      phone: +1234567890
+
+  PLATFORM FILTERING
+  ------------------
+  For username scans, you can specify which platforms to check:
+
+      username: john_doe[Twitter, GitHub, LinkedIn]
+
+  Type "[" after the value and a popup will show available platforms
+  to choose from.
+
+  BATCH FEATURES
+  --------------
+  - All targets are scanned at the same time (parallel execution)
+  - Progress is tracked for each target separately
+  - Results appear grouped together in the History page
+  - A batch summary is generated showing correlations across all
+    targets (e.g., two targets sharing the same email)
+  - You can generate a single PDF report covering the entire batch
+
+
+================================================================================
+  8. HISTORY & DATABASE
+================================================================================
+
+  SCAN HISTORY PAGE
+  -----------------
+  The History page (accessible from the navigation bar) shows all your
+  previous scans. Each scan appears as a card showing:
+  - Target value (what you searched for)
+  - Input type (username, email, phone, etc.)
+  - Number of findings
+  - Scan date and time
+
+  Click on any card to reload that scan's results in the Scan page.
+  Batch scans are grouped together showing all targets in one card.
+
+  DATABASE VIEWER
+  ---------------
+  Click the "DB" button in the header bar to open the Database Viewer.
+  This shows a full table of all scans with columns:
+  - ID number
+  - Type (username, email, phone, IP, domain)
+  - Target value
+  - Number of findings
+  - Scan date
+  - Actions (delete button)
+
+  You can:
+  - Delete individual scans
+  - Clear all scans at once (with a confirmation dialog)
+  - See statistics (total scans, total findings)
+
+  DATABASE STORAGE
+  ----------------
+  All data is stored in a local SQLite database file called "osint.db"
+  inside the "data" folder. SQLite is built into Python — you don't
+  need to install any database software. The database has three tables:
+  - suspects: Stores the targets you've scanned
+  - findings: Stores all the data found for each target
+  - users: Stores app user accounts (login credentials)
+
+
+================================================================================
+  9. PROFILE COMPARISON
+================================================================================
+
+  Click the "Compare" button in the scan page toolbar to compare two
+  profiles side by side. This is useful when investigating whether
+  two accounts belong to the same person.
+
+  The comparison shows:
+  - Side-by-side details for each profile
+  - Total findings for each
+  - High-confidence findings for each
+  - List of sources (platforms) that found data for each profile
+  - Unique sources (platforms that only found one profile but not
+    the other)
+  - Summary overview highlighting similarities and differences
+
+  To use this feature, you need at least 2 completed scans in your
+  database. Select the two profiles from dropdown menus and click
+  "Compare."
+
+
+================================================================================
+  10. SETTINGS & CONFIGURATION
+================================================================================
+
+  The Settings page (accessible from the navigation bar) lets you
+  configure everything about the tool. Changes are saved instantly
+  and take effect immediately — no restart needed.
+
+  API KEYS SECTION
+  ----------------
+  This is where you enter your API keys to unlock full functionality.
+  The tool works without any API keys, but some features will be
+  limited or unavailable.
+
+  Available API key fields:
+
+  General Keys:
+  - HIBP API Key ............. Unlocks data breach checking
+  - Bing API Key ............. Unlocks Pastebin scanning
+  - Shodan API Key ........... Unlocks port/service scanning for IPs
+  - IntelX API Key ........... Unlocks deep web/dark web database search
+  - ipinfo.io Token .......... Better IP geolocation data
+  - EmailRep API Key ......... Email reputation scoring
+  - Numverify API Key ........ Phone carrier/location lookup
+  - IPQS API Key ............. Phone fraud score & VoIP detection
+  - AbuseIPDB API Key ........ IP abuse history checking
+  - Brave Search API Key ..... Better web search results
+
+  Twitter Keys:
+  - Bearer Token
+  - API Key
+  - API Secret
+
+  Reddit Keys:
+  - Client ID
+  - Client Secret
+
+  GitHub:
+  - Personal Access Token
+
+  Login-Based Credentials:
+  - Instagram Username ....... Helps bypass Instagram login walls
+  - LinkedIn Cookie (li_at) .. Required for LinkedIn scraping
+                               (copy from browser DevTools after
+                               logging into LinkedIn)
+
+  IMAGE RECON API KEYS
+  --------------------
+  - SerpApi Key .............. Used for Google Lens + Yandex reverse
+                               image search
+  - Google Vision Creds Path . Full file path to your Google Cloud
+                               service account JSON file
+  - TinEye API Key ........... Reverse image search via TinEye
+
+  IMAGE RECON FEATURE FLAGS
+  -------------------------
+  Toggle individual image analysis engines on or off:
+  - Enable Face Analysis ..... OFF by default (needs heavy AI models)
+  - Enable ELA ............... ON by default
+  - Enable OCR ............... ON by default
+  - Enable AI Detection ...... ON by default
+  - Enable Steganography ..... ON by default
+  - Enable Geolocation ....... ON by default
+  - Enable Face Match ........ OFF by default
+
+  SCAN SETTINGS
+  -------------
+  - Rate Limit Delay ......... Time to wait between API calls
+                               (0.0 to 10.0 seconds, default 0.5s).
+                               Increase this if you're getting rate-
+                               limited by APIs.
+  - Request Timeout .......... How long to wait for a response before
+                               giving up (5 to 120 seconds, default 30s).
+
+  FEATURE FLAGS (Module Toggles)
+  ------------------------------
+  Turn individual scan modules on or off:
+  - Twitter Scraper
+  - Reddit Scraper
+  - GitHub Scraper
+  - Instagram Scraper
+  - Snapchat Scraper
+  - Telegram Checker
+  - Discord Checker
+  - Twitch Scraper
+  - LinkedIn Scraper
+  - Pinterest Scraper
+  - Sherlock (500+ site check)
+  - Email Lookup
+  - Phone Lookup
+  - Pastebin Scanner
+  - IP Profiler
+  - Domain Profiler
+  - Dark Web Scan
+
+  TOR PROXY SETTINGS
+  ------------------
+  - Tor Proxy Host ........... Default: 127.0.0.1
+  - Tor Proxy Port ........... Default: 9150
+
+  These settings are only needed if you want to use the Dark Web
+  scanning feature. You need Tor Browser or Tor service running on
+  your computer.
+
+  CONFIG FILE
+  -----------
+  All settings are saved in a file called "config.ini" next to the
+  .exe file. You can also edit this file manually with a text editor
+  if you prefer. The tool reads it automatically on startup.
+
+
+================================================================================
+  11. USER ACCOUNTS & SECURITY
+================================================================================
+
+  The tool has a built-in user account system. You must log in before
+  you can use the tool.
+
+  FIRST-TIME SETUP (Setup Wizard)
+  -------------------------------
+  When you run the tool for the first time, a setup wizard appears:
+
+  Step 1: Create Admin Account
+  - Choose a username
+  - Set a strong password (strength meter shows how strong it is)
+
+  Step 2: Security Questions
+  - Choose a security question from 10 options
+  - Provide your answer (used for password recovery)
+
+  Step 3: Two-Factor Authentication (Optional)
+  - Scan a QR code with your authenticator app (Google Authenticator,
+    Authy, Microsoft Authenticator, etc.)
+  - Enter the 6-digit code to verify it works
+  - Can be skipped and set up later
+
+  LOGIN WINDOW
+  ------------
+  After setup, you'll see the login window every time you open the app:
+  - Enter username and password
+  - "Remember username" checkbox (saves your username for next time)
+  - If 2FA is enabled, you'll be asked for the 6-digit code
+  - "Forgot password?" link for account recovery
+
+  FORGOT PASSWORD
+  ---------------
+  If you forget your password:
+  - Click "Forgot password?" on the login screen
+  - Answer your security question
+  - Set a new password
+  - If you have 2FA enabled, you'll need your authenticator code too
+
+  ACCOUNT SETTINGS
+  ----------------
+  Once logged in, click your profile icon in the header bar to open
+  Account Settings. Here you can:
+  - View your profile (username, role, last login)
+  - Change your password
+  - Enable or disable Two-Factor Authentication
+  - Update your security question
+
+  USER MANAGEMENT (Admin Only)
+  ----------------------------
+  If you're an admin, the Settings page has an extra "User Management"
+  section where you can:
+  - Add new users (set username, password, role)
+  - View all users (username, role, 2FA status, last login)
+  - Reset a user's password
+  - Delete a user account
+  - Change user roles
+
+  USER ROLES
+  ----------
+  - Admin: Full access to everything including user management
+  - Analyst: Can run scans, view history, generate reports
+  - Viewer: Can only view past scan results and reports (read-only)
+
+  SECURITY FEATURES
+  -----------------
+  - Passwords are hashed with Argon2 (industry-standard, same algorithm
+    used by banks and security companies)
+  - Account lockout after multiple failed login attempts
+  - Recovery lockout to prevent brute-force on security questions
+  - 2FA uses TOTP (Time-based One-Time Password) — same standard
+    used by Google, Microsoft, and GitHub
+  - Session management (logging out clears the session completely)
+
+
+================================================================================
+  12. LOGGING & MONITORING
+================================================================================
+
+  LOG VIEWER
+  ----------
+  Click the log icon (amber bell icon) in the header bar to open the
+  Log Viewer panel. This shows real-time application logs.
+
+  Features:
+  - Color-coded log entries:
+    * DEBUG (gray) — Detailed technical info
+    * INFO (black) — Normal operations
+    * WARNING (amber) — Potential issues
+    * ERROR (red) — Something went wrong
+    * CRITICAL (dark red) — Serious failures
+  - Filter buttons: ALL, DEBUG, INFO, WARN, ERROR
+    (click a button to show only that level of logs)
+  - Auto-scroll: Automatically scrolls to the latest log entry
+  - Refresh button: Manually reload the log file
+  - Copy button: Copy log contents to clipboard
+
+  LOG FILES
+  ---------
+  Log files are saved in the "logs" folder next to the .exe file.
+  Each day gets its own log file named like: osint_20260409.log
+  (year-month-day format).
+
+  Logs record:
+  - Application startup and shutdown
+  - Every scan that runs (what was scanned, which modules ran)
+  - API calls and responses
+  - Errors and failures (with details for troubleshooting)
+  - User login/logout events
+  - Settings changes
+
+
+================================================================================
+  13. SMART FEATURES — BEHIND THE SCENES
+================================================================================
+
+  These features work automatically without you having to do anything.
+
+  AUTO-DETECTION OF INPUT TYPE
+  ----------------------------
+  When you type something in the search box, the tool automatically
+  figures out what it is:
+  - Contains "@" and a domain? → Email
+  - Starts with "+" or contains country code patterns? → Phone
+  - Matches IP address format (numbers and dots)? → IP Address
+  - Contains dots and ends with a domain extension? → Domain
+  - Starts with "http://" or "https://"? → URL
+  - Everything else? → Username
+
+  ENTITY AUTO-DISCOVERY
+  ---------------------
+  After each module finishes, the tool automatically scans the results
+  for new leads. For example:
+  - If a GitHub profile shows an email address, the tool notes it
+  - If a Twitter bio contains a phone number, the tool extracts it
+  - If a Reddit profile links to another username, the tool catches it
+
+  These discovered entities are saved as "Depth 1" targets (linked
+  back to the original target) so you can investigate them later.
+
+  CONFIDENCE CORROBORATION
+  ------------------------
+  When the same piece of information is found by 2 or more independent
+  sources, the tool automatically upgrades its confidence level to
+  "high." This helps you focus on the most reliable findings.
+
+  For example, if both GitHub and LinkedIn show the email
+  "john@example.com" for a user, that email gets marked as high
+  confidence.
+
+  API KEY RECOVERY
+  ----------------
+  If an API key is wrong or expired, the tool doesn't just crash. It:
+  1. Detects the authentication error (HTTP 401/403)
+  2. Shows a popup asking you to enter the correct key
+  3. Lets you choose to Skip (disable that module), Retry (after
+     entering a new key), or Cancel
+  4. Saves the new key and reloads the module instantly
+
+  SMART WEB SEARCH FALLBACK
+  -------------------------
+  The web search module has a two-tier approach:
+  - First tries Brave Search API (fast, reliable, structured data)
+  - If Brave fails or no key is configured, automatically falls back
+    to DuckDuckGo HTML scraping
+  - If rate-limited, uses exponential backoff (waits 2s, then 4s,
+    then 8s before retrying)
+
+  PARALLEL EXECUTION
+  ------------------
+  All modules run at the same time, not one after another. This makes
+  scans much faster. Selenium-based modules (which open a browser) are
+  limited to 2 at a time to avoid using too much memory.
+
+  GRACEFUL DEGRADATION
+  --------------------
+  The tool never stops working just because one feature is unavailable:
+  - No API key? Module is skipped (not failed)
+  - Tor not running? Dark web scan is skipped
+  - Selenium crashes? Falls back to HTML scraping
+  - One module fails? All other modules continue running
+  - No internet for one service? Other services still work
+
+
+================================================================================
+  14. USER INTERFACE OVERVIEW
+================================================================================
+
+  HEADER BAR (Top of the Window)
+  ------------------------------
+  Left side:
+  - Profile icon (your username, expands on hover to show full name)
+
+  Center:
+  - Navigation buttons:
+    * Scan — Main scanning page
+    * History — View past scans
+    * Reports — Access generated reports
+    * Img Recon — Image analysis page
+    * Intel Brief — Auto-generated intelligence summary
+    * Settings — Configure API keys, modules, and preferences
+
+  Right side:
+  - Log viewer button (amber bell icon, opens log panel)
+  - Database viewer button (shows total scan count)
+  - Sign out button
+
+  SCAN PAGE
+  ---------
+  - Search bar at the top (type anything and hit Enter or click Start)
+  - Input type indicator (AUTO / USERNAME / EMAIL / PHONE / IP / DOMAIN)
+  - Module status grid (shows each module's progress with colored tiles)
+  - Progress bar (shows overall scan progress)
+  - Action buttons row (PDF, JSON, Preview, Graph, Timeline, Compare)
+  - Results area with tabs:
+    * Overview tab — Charts, threat score, summary
+    * Per-source tabs — Detailed findings from each platform
+    * Batch Results tab — If running a batch scan
+
+  THEME
+  -----
+  The app uses a custom "Frosted Cream & Sage" theme:
+  - Warm, neutral background (bone/cream color)
+  - Purple accent (navigation bar, buttons)
+  - Green sage accents
+  - 3D beveled buttons (they look raised and press down when clicked)
+  - Drop shadows on cards for depth
+  - All text is easy to read with high contrast
+
+
+================================================================================
+  QUICK REFERENCE — WHAT WORKS WITHOUT API KEYS
+================================================================================
+
+  These features work without any API keys at all:
+  - Sherlock (500+ website username search)
+  - Web mentions via DuckDuckGo (fallback search)
+  - EXIF metadata extraction from images
+  - ELA (image manipulation detection)
+  - OCR (text extraction from images)
+  - AI-generated image detection
+  - Steganography detection
+  - Geolocation from EXIF GPS data
+  - Domain WHOIS lookup
+  - DNS record lookup
+  - Basic Twitter scraping (via Selenium)
+  - Basic Instagram scraping (via Selenium)
+  - Snapchat username check
+  - Telegram username check
+  - Discord username check
+  - WhatsApp number check
+  - All report generation (PDF, JSON, Graph, Timeline)
+  - All database features (history, viewer, comparison)
+  - Full user account system (login, 2FA, etc.)
+  - Logging and monitoring
+
+  These features need API keys:
+  - HIBP breach checking (HIBP API Key)
+  - Reddit full scraping (Reddit Client ID + Secret)
+  - Shodan port scanning (Shodan API Key)
+  - IntelX deep web search (IntelX API Key)
+  - Phone carrier lookup (Numverify API Key)
+  - Phone fraud scoring (IPQS API Key)
+  - IP abuse checking (AbuseIPDB API Key)
+  - Pastebin scanning (Bing API Key)
+  - Google Lens reverse image (SerpApi Key)
+  - Yandex reverse image via API (SerpApi Key)
+  - Google Vision AI analysis (Google Vision Credentials)
+  - TinEye reverse image (TinEye API Key)
+  - Better web search results (Brave Search API Key)
+  - LinkedIn scraping (LinkedIn Session Cookie)
+
+
+================================================================================
+  FOLDER STRUCTURE (What Gets Created Automatically)
+================================================================================
+
+  When you run the .exe, these folders are created automatically
+  next to it:
+
+  OSINT_Profiler/
+  |
+  |-- OSINT_Profiler.exe     (The main application)
+  |-- config.ini             (Created when you save settings)
+  |
+  |-- data/
+  |   |-- osint.db           (Your database — all scans stored here)
+  |
+  |-- logs/
+  |   |-- osint_20260409.log (Daily log files)
+  |
+  |-- reports/
+  |   |-- (PDF reports saved here)
+  |
+  |-- exports/
+  |   |-- (JSON exports saved here)
+  |   |-- sherlock/
+  |       |-- (Sherlock results saved here)
+  |
+  |-- _internal/             (Application files — do not modify)
+
+
+================================================================================
+  END OF FEATURES GUIDE
+================================================================================
+
+  For setup instructions, API key registration links, and system
+  requirements, see the SETUP_GUIDE.txt file.
+
+  Version: 2.0
+  Last Updated: April 2026
+================================================================================

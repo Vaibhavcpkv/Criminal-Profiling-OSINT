@@ -1,0 +1,10 @@
+# OSINT Profiler v2.0 — Cosmic Ray mutation testing config
+# Target: utils/validators.py (security gateway for all input)
+# Full suite: hypothesis + integration tests for real kill rate
+
+[cosmic-ray]
+module-path = "utils/validators.py"
+python-version = ""
+timeout = 60.0
+test-command = "D:/project/OSINT_Profiler/.venv/Scripts/python.exe -m pytest tests/test_hypothesis.py tests/test_worker_integration.py -x -q --no-header --tb=no -p no:html -p no:cov -o addopts="
+distributor = {name = "local"}

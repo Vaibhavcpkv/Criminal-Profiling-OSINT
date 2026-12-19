@@ -1,0 +1,24 @@
+[
+  {
+    "issuer_ca_id": 16418,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+    "common_name": "example.com",
+    "name_value": "example.com\nwww.example.com",
+    "id": 12345678,
+    "entry_timestamp": "2023-06-01T10:00:00.000Z",
+    "not_before": "2023-06-01T10:00:00Z",
+    "not_after": "2023-09-01T10:00:00Z",
+    "serial_number": "abcdef1234567890"
+  },
+  {
+    "issuer_ca_id": 16418,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+    "common_name": "api.example.com",
+    "name_value": "api.example.com",
+    "id": 12345679,
+    "entry_timestamp": "2023-07-01T10:00:00.000Z",
+    "not_before": "2023-07-01T10:00:00Z",
+    "not_after": "2023-10-01T10:00:00Z",
+    "serial_number": "fedcba0987654321"
+  }
+]

@@ -3,8 +3,8 @@ Database Verification Script
 Checks if migration was successful and data is intact
 """
 
-import sqlite3
 import os
+import sqlite3
 from datetime import datetime
 
 db_path = "data/osint.db"
@@ -34,15 +34,15 @@ cursor = conn.cursor()
 cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
 tables = [row[0] for row in cursor.fetchall()]
 
-if 'suspects' in tables:
-    print(f"  ✅ 'suspects' table exists")
+if "suspects" in tables:
+    print("  ✅ 'suspects' table exists")
 else:
-    print(f"  ❌ 'suspects' table MISSING!")
+    print("  ❌ 'suspects' table MISSING!")
 
-if 'findings' in tables:
-    print(f"  ✅ 'findings' table exists")
+if "findings" in tables:
+    print("  ✅ 'findings' table exists")
 else:
-    print(f"  ❌ 'findings' table MISSING!")
+    print("  ❌ 'findings' table MISSING!")
 
 print(f"  📋 Total tables: {len(tables)}")
 print()
@@ -53,7 +53,7 @@ print("✓ CHECK 3: New Columns (Migration Result)")
 cursor.execute("PRAGMA table_info(suspects)")
 columns = {row[1]: row for row in cursor.fetchall()}
 
-required_columns = ['scan_date', 'discovered_from', 'depth']
+required_columns = ["scan_date", "discovered_from", "depth"]
 all_good = True
 
 for col in required_columns:
@@ -83,17 +83,17 @@ print(f"  📊 Suspects in database: {suspect_count}")
 print(f"  📊 Findings in database: {finding_count}")
 
 if suspect_count > 0:
-    print(f"  ✅ Old suspect data is intact!")
-    
+    print("  ✅ Old suspect data is intact!")
+
     # Sample old data
     cursor.execute("SELECT id, input_type, input_value, created_at FROM suspects LIMIT 3")
     samples = cursor.fetchall()
-    
-    print(f"\n  📝 Sample suspects:")
+
+    print("\n  📝 Sample suspects:")
     for s in samples:
         print(f"     ID {s[0]}: {s[1]} = {s[2]} (created: {s[3][:19]})")
 else:
-    print(f"  ℹ️ No suspects yet (fresh database)")
+    print("  ℹ️ No suspects yet (fresh database)")
 
 print()
 
@@ -102,24 +102,26 @@ print("✓ CHECK 5: New Fields Functionality")
 
 if suspect_count > 0:
     cursor.execute("""
-        SELECT id, scan_date, discovered_from, depth 
-        FROM suspects 
+        SELECT id, scan_date, discovered_from, depth
+        FROM suspects
         LIMIT 3
     """)
-    
+
     samples = cursor.fetchall()
     print(f"  Testing new fields on {len(samples)} suspects:")
-    
+
     for s in samples:
         sid, scan_date, discovered_from, depth = s
         print(f"     ID {sid}:")
         print(f"       scan_date: {scan_date}")
-        print(f"       discovered_from: {discovered_from if discovered_from else 'None (root scan)'}")
+        print(
+            f"       discovered_from: {discovered_from if discovered_from else 'None (root scan)'}"
+        )
         print(f"       depth: {depth}")
-    
-    print(f"  ✅ New fields readable and contain valid data!")
+
+    print("  ✅ New fields readable and contain valid data!")
 else:
-    print(f"  ℹ️ No data to test (database empty)")
+    print("  ℹ️ No data to test (database empty)")
 
 print()
 
@@ -134,17 +136,17 @@ if suspect_count > 0 and finding_count > 0:
         GROUP BY s.id
         LIMIT 5
     """)
-    
+
     relationships = cursor.fetchall()
-    
-    print(f"  📊 Relationship check (first 5 suspects):")
+
+    print("  📊 Relationship check (first 5 suspects):")
     for r in relationships:
         sid, value, fcount = r
         print(f"     {value}: {fcount} findings")
-    
-    print(f"  ✅ Relationships intact - findings linked to suspects!")
+
+    print("  ✅ Relationships intact - findings linked to suspects!")
 else:
-    print(f"  ℹ️ No data to test relationships")
+    print("  ℹ️ No data to test relationships")
 
 print()
 
@@ -154,7 +156,15 @@ print("✓ CHECK 7: Finding Data Structure")
 cursor.execute("PRAGMA table_info(findings)")
 finding_cols = {row[1]: row for row in cursor.fetchall()}
 
-required_finding_cols = ['suspect_id', 'type', 'value', 'source_name', 'source_url', 'confidence', 'captured_at']
+required_finding_cols = [
+    "suspect_id",
+    "type",
+    "value",
+    "source_name",
+    "source_url",
+    "confidence",
+    "captured_at",
+]
 finding_cols_ok = True
 
 for col in required_finding_cols:
@@ -165,7 +175,7 @@ for col in required_finding_cols:
         finding_cols_ok = False
 
 if finding_cols_ok:
-    print(f"  🎉 All finding columns present!")
+    print("  🎉 All finding columns present!")
 
 print()
 
@@ -175,7 +185,7 @@ print("✓ CHECK 8: Query Performance Test")
 try:
     # Test complex query
     cursor.execute("""
-        SELECT 
+        SELECT
             s.id,
             s.input_value,
             s.input_type,
@@ -188,11 +198,11 @@ try:
         ORDER BY s.created_at DESC
         LIMIT 5
     """)
-    
+
     results = cursor.fetchall()
-    print(f"  ✅ Complex query executed successfully!")
+    print("  ✅ Complex query executed successfully!")
     print(f"  📊 Retrieved {len(results)} records")
-    
+
 except Exception as e:
     print(f"  ❌ Query failed: {e}")
 
@@ -208,7 +218,7 @@ conn.close()
 # Calculate safety score
 safety_checks = {
     "Database exists": os.path.exists(db_path),
-    "Tables present": 'suspects' in tables and 'findings' in tables,
+    "Tables present": "suspects" in tables and "findings" in tables,
     "New columns added": all_good,
     "Finding columns intact": finding_cols_ok,
 }

@@ -1,13 +1,23 @@
 # app/save.py
-from typing import List, Dict, Optional, Any
 from datetime import datetime
+from typing import Any, Dict, List, Optional
+
 from app.db import SessionLocal
-from app.models import Suspect, Finding
+from app.models import Finding, Suspect
+
+_VALID_CONFIDENCES = {"high", "medium", "low"}
+
+
+def _normalise_confidence(raw) -> str:
+    """Ensure confidence is always one of high/medium/low."""
+    if isinstance(raw, str) and raw.lower() in _VALID_CONFIDENCES:
+        return raw.lower()
+    return "low"
 
 
 def get_or_create_suspect(input_type: str, input_value: str) -> int:
     """
-    Returns existing suspect.id for (type,value) or creates one.
+    Return the existing Suspect.id for (type, value), or create and return a new one.
     """
     db = SessionLocal()
     try:
@@ -39,32 +49,34 @@ def add_finding(
     source_name: Optional[str] = None,
     confidence: str = "low",
     extra_json: Optional[Dict[str, Any]] = None,
-    custom_timestamp: Optional[datetime] = None,  # NEW: Support custom timestamps
+    custom_timestamp: Optional[datetime] = None,
 ) -> None:
     """
-    Insert a single Finding row with optional custom timestamp.
-    
-    Args:
-        suspect_id: ID of the suspect
-        ftype: Type of finding
-        value: Finding value/content
-        source_url: URL where finding was discovered
-        source_name: Name of the source
-        confidence: Confidence level (low/medium/high)
-        extra_json: Additional JSON data
-        custom_timestamp: Custom timestamp (if None, uses current UTC time)
+    Insert a single Finding row, skipping duplicates (same suspect_id + type + value).
     """
     db = SessionLocal()
     try:
+        exists = (
+            db.query(Finding.id)
+            .filter(
+                Finding.suspect_id == suspect_id,
+                Finding.type == ftype,
+                Finding.value == (value or ""),
+            )
+            .first()
+        )
+        if exists:
+            return  # duplicate — skip silently
+
         f = Finding(
             suspect_id=suspect_id,
             type=ftype,
             value=value or "",
             source_url=source_url,
             source_name=source_name,
-            confidence=confidence,
-            extra_json=extra_json or None,
-            captured_at=custom_timestamp if custom_timestamp else datetime.utcnow()  # NEW: Use custom or current time
+            confidence=_normalise_confidence(confidence),
+            extra_json=extra_json if isinstance(extra_json, dict) and extra_json else {},
+            captured_at=custom_timestamp if custom_timestamp else datetime.now(),
         )
         db.add(f)
         db.commit()
@@ -81,25 +93,25 @@ def add_findings_batch(
     ftype: str,
     source_name: str,
     value_key_candidates: Optional[List[str]] = None,
-    custom_timestamp: Optional[datetime] = None,  # NEW: Support custom timestamps for batch
+    custom_timestamp: Optional[datetime] = None,
 ) -> None:
     """
-    Insert multiple Finding rows from a list of dicts.
-    Each item should have at least a 'title' or 'snippet' or 'text'.
-    
-    Args:
-        suspect_id: ID of the suspect
-        items: List of finding dictionaries
-        ftype: Type of findings
-        source_name: Name of the source
-        value_key_candidates: Keys to look for value in item dicts
-        custom_timestamp: Custom timestamp for all findings (if None, uses current UTC time)
+    Insert multiple Finding rows from a list of dicts, skipping duplicates.
     """
     db = SessionLocal()
     try:
         value_keys = value_key_candidates or ["title", "snippet", "text", "value"]
-        timestamp = custom_timestamp if custom_timestamp else datetime.utcnow()  # NEW: Use custom or current time
-        
+        timestamp = custom_timestamp if custom_timestamp else datetime.now()
+
+        # Pre-load existing (type, value) pairs for this suspect to avoid N queries
+        existing_pairs = {
+            (r.type, r.value)
+            for r in db.query(Finding.type, Finding.value)
+            .filter(Finding.suspect_id == suspect_id, Finding.type == ftype)
+            .all()
+        }
+
+        new_findings = []
         for it in items:
             value = ""
             for k in value_keys:
@@ -109,18 +121,29 @@ def add_findings_batch(
             if not value and it:
                 value = str(it)
 
-            f = Finding(
-                suspect_id=suspect_id,
-                type=ftype,
-                value=value[:2000],  # avoid huge blobs
-                source_url=it.get("url") or it.get("link"),
-                source_name=source_name,
-                confidence=it.get("confidence") or "low",
-                extra_json=it,
-                captured_at=timestamp  # NEW: Use timestamp
+            # Truncate to avoid huge blobs
+            value = value[:2000]
+
+            if (ftype, value) in existing_pairs:
+                continue  # duplicate
+            existing_pairs.add((ftype, value))
+
+            new_findings.append(
+                Finding(
+                    suspect_id=suspect_id,
+                    type=ftype,
+                    value=value,
+                    source_url=it.get("url") or it.get("link"),
+                    source_name=source_name,
+                    confidence=_normalise_confidence(it.get("confidence")),
+                    extra_json=it,
+                    captured_at=timestamp,
+                )
             )
-            db.add(f)
-        db.commit()
+
+        if new_findings:
+            db.bulk_save_objects(new_findings)
+            db.commit()
     except Exception:
         db.rollback()
         raise

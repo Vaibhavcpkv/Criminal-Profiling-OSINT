@@ -1,0 +1,26 @@
+{
+  "ip_str": "8.8.8.8",
+  "ports": [53, 443],
+  "os": null,
+  "tags": ["cloud"],
+  "last_update": "2024-01-15T10:00:00.000000",
+  "vulns": {},
+  "data": [
+    {
+      "port": 53,
+      "transport": "udp",
+      "product": "Google public DNS"
+    },
+    {
+      "port": 443,
+      "transport": "tcp",
+      "product": "nginx"
+    }
+  ],
+  "org": "Google LLC",
+  "isp": "Google LLC",
+  "asn": "AS15169",
+  "country_code": "US",
+  "city": "Mountain View",
+  "region_code": "CA"
+}

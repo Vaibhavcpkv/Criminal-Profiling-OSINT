@@ -1,0 +1,546 @@
+================================================================================
+         OSINT PROFILER v2.0 — COMPLETE SETUP & CONFIGURATION GUIDE
+================================================================================
+
+
+TABLE OF CONTENTS
+─────────────────
+  1. Quick Start
+  2. System Requirements
+  3. External Tools (Optional)
+  4. API Keys & Configuration
+  5. Login-Based Credentials
+  6. Other Settings
+  7. Priority — What to Get First
+  8. FAQ
+
+
+================================================================================
+  1. QUICK START
+================================================================================
+
+  1. Extract the OSINT_Profiler.zip to any folder on your PC
+  2. Install Google Chrome if not already installed (recommended)
+  3. Double-click OSINT_Profiler.exe
+  4. Create your admin account in the setup wizard (first run only)
+  5. (Optional) Go to Settings > Configuration and add API keys
+  6. Start scanning!
+
+  No Python, no pip, no terminal commands needed. It's fully self-contained.
+
+
+================================================================================
+  2. SYSTEM REQUIREMENTS
+================================================================================
+
+  MINIMUM:
+    - OS:       Windows 10 64-bit
+    - RAM:      4 GB
+    - CPU:      Dual-core, 2 GHz
+    - Disk:     ~2 GB free (for app + data)
+    - Internet: Required for OSINT scans
+    - Display:  1280x720
+
+  RECOMMENDED (for smooth experience):
+    - OS:       Windows 11 64-bit
+    - RAM:      8-16 GB
+    - CPU:      Quad-core, 3+ GHz
+    - Disk:     5+ GB free
+    - GPU:      NVIDIA with CUDA (speeds up DeepFace, GeoCLIP, EasyOCR)
+    - Internet: Stable broadband
+    - Display:  1920x1080+
+
+
+================================================================================
+  3. EXTERNAL TOOLS (Optional — for enhanced functionality)
+================================================================================
+
+  The .exe works on its own. These are OPTIONAL extras for full functionality.
+
+  ────────────────────────────────────────────────────────────────────────────
+  3.1  GOOGLE CHROME (Recommended)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:  Powers Twitter scraping, LinkedIn scraping, and
+                   Yandex reverse image search via Selenium.
+
+    Download:      https://www.google.com/chrome/
+
+    How to install:
+      1. Download from the link above
+      2. Install to the DEFAULT location:
+         C:\Program Files\Google\Chrome\Application\chrome.exe
+      3. Any recent version works (Chrome 110+)
+      4. The tool auto-detects Chrome and auto-downloads
+         the matching ChromeDriver — no manual setup needed.
+
+    Do you need Brave Browser?
+      NO. The tool uses the Brave Search API (a web service),
+      NOT the Brave browser. No Brave browser needed.
+
+  ────────────────────────────────────────────────────────────────────────────
+  3.2  TESSERACT OCR (Optional — for text extraction from images)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:  Extracts text from images (OCR). The tool also has
+                   EasyOCR as a built-in fallback, so this is optional
+                   but gives better/faster results.
+
+    Download:      https://github.com/UB-Mannheim/tesseract/wiki
+
+    How to install:
+      1. Go to the link above
+      2. Download the latest Windows 64-bit installer
+         (e.g., tesseract-ocr-w64-setup-5.x.x.exe)
+      3. IMPORTANT: Install to the EXACT default path:
+         C:\Program Files\Tesseract-OCR\
+      4. During installation, check "Add to PATH" (optional)
+      5. The tool auto-detects it at:
+         C:\Program Files\Tesseract-OCR\tesseract.exe
+
+    If you skip this:
+      EasyOCR (already bundled in the .exe) handles OCR instead.
+
+  ────────────────────────────────────────────────────────────────────────────
+  3.3  TOR BROWSER (Optional — for dark web checks)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:  Routes dark web checks through the Tor network
+                   to access .onion sites and check dark web presence.
+
+    Download:      https://www.torproject.org/download/
+
+    How to install:
+      1. Download from the link above
+      2. Install anywhere (default location is fine)
+      3. The tool connects to Tor's SOCKS5 proxy at 127.0.0.1:9150
+         (Tor Browser uses port 9150 by default — this matches)
+
+    How to use:
+      1. Open Tor Browser FIRST (just launch it and let it connect)
+      2. Keep it running in the background while using OSINT Profiler
+      3. The tool auto-detects if Tor is available before each scan
+      4. If Tor isn't running, dark web checks are silently skipped
+
+    Advanced:
+      If you use standalone Tor service (not Tor Browser), it runs
+      on port 9050. Change this in Settings > Configuration >
+      TOR_PROXY_PORT.
+
+
+================================================================================
+  4. API KEYS & CONFIGURATION
+================================================================================
+
+  All API keys are entered through the GUI:
+    Settings > Configuration tab
+
+  The tool works with ZERO API keys — you just get more comprehensive
+  results with each key you add.
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.1  BRAVE SEARCH API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Powers web search across all scan types
+                     (emails, usernames, phones, IPs, domains)
+    Free tier:       2,000 queries/month
+    Where to get:    https://brave.com/search/api/
+
+    Steps:
+      1. Click "Get Started"
+      2. Create account
+      3. Choose "Free" plan
+      4. Copy the API key from dashboard
+
+    Works without it? Yes — falls back to HTML scraping (slower)
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.2  GITHUB PERSONAL ACCESS TOKEN
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Deep GitHub profile scanning — repos, gists,
+                     contributions, followers
+    Free tier:       Unlimited (5,000 API calls/hour)
+    Where to get:    https://github.com/settings/tokens
+
+    Steps:
+      1. Login to GitHub
+      2. Go to Settings > Developer settings > Personal access tokens
+         > Tokens (classic)
+      3. Click "Generate new token (classic)"
+      4. Give it a name (e.g., "OSINT Profiler")
+      5. Select scopes: "read:user" and "public_repo"
+      6. Click "Generate token"
+      7. Copy the ghp_... token immediately (you won't see it again)
+
+    Works without it? Yes — uses unauthenticated API (60 calls/hour)
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.3  REDDIT API (Client ID + Secret)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Reddit profile, posts, comments, karma scanning
+    Free tier:       Free, unlimited
+    Where to get:    https://www.reddit.com/prefs/apps
+
+    Steps:
+      1. Login to Reddit
+      2. Scroll to bottom of the page
+      3. Click "Create another app..."
+      4. Name: OSINT-Profiler
+      5. Type: select "script"
+      6. Redirect URI: http://localhost:8080
+      7. Click "Create app"
+      8. Client ID = the string under the app name (short alphanumeric)
+      9. Client Secret = labeled "secret"
+
+    GUI Fields: "Reddit Client ID" + "Reddit Client Secret"
+    Works without it? No — Reddit scanning is disabled without these
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.4  HIBP (HAVE I BEEN PWNED) API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Checks if an email/phone appeared in data breaches
+    Free tier:       None — PAID ($3.50/month)
+    Where to get:    https://haveibeenpwned.com/API/Key
+
+    Steps:
+      1. Go to the link above
+      2. Purchase an API key ($3.50/month subscription)
+      3. Key is emailed to you
+      4. Copy and paste into GUI
+
+    Works without it? Yes — breach checks via HIBP are skipped;
+                      IntelX can partially cover this
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.5  SHODAN API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    IP scanning — open ports, services, vulnerabilities
+    Free tier:       Yes — limited queries
+    Where to get:    https://account.shodan.io/
+
+    Steps:
+      1. Create account at https://account.shodan.io/register
+      2. After login, your API key is on the Account page
+      3. Copy it
+
+    Works without it? Yes — IP scanning works via ipinfo.io and
+                      AbuseIPDB, just no port/service data
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.6  IPINFO.IO TOKEN
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    IP geolocation, ISP name, company, ASN data
+    Free tier:       50,000 requests/month
+    Where to get:    https://ipinfo.io/signup
+
+    Steps:
+      1. Sign up at the link above
+      2. Dashboard > Your Token > Copy
+
+    Works without it? Yes — basic IP geolocation still works
+                      with reduced rate limits
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.7  ABUSEIPDB API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    IP abuse reputation, blacklist status, attack reports
+    Free tier:       1,000 checks/day
+    Where to get:    https://www.abuseipdb.com/account/api
+
+    Steps:
+      1. Create account at https://www.abuseipdb.com/register
+      2. Go to API tab
+      3. Create API Key
+      4. Copy it
+
+    Works without it? Yes — IP profiling works, just no abuse data
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.8  BING SEARCH API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Powers paste/leak scanning and LinkedIn search
+    Free tier:       1,000 transactions/month
+    Where to get:    https://portal.azure.com/
+
+    Steps:
+      1. Create Microsoft Azure account (free)
+      2. Go to Azure Portal
+      3. Search "Bing Search v7" in Marketplace
+      4. Create resource — select F1 free tier
+      5. Go to "Keys and Endpoint"
+      6. Copy Key 1
+
+    Works without it? Partially — paste scanning is limited
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.9  INTELX (INTELLIGENCE X) API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Searches breaches, pastes, dark web leaks, documents
+    Free tier:       Yes — limited searches
+    Where to get:    https://intelx.io/account?tab=developer
+
+    Steps:
+      1. Register at https://intelx.io/signup
+      2. Go to Account > Developer tab
+      3. Copy your API key
+
+    Works without it? Yes — breach/paste scanning works via other sources
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.10  EMAILREP API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Email reputation scoring — suspicious activity,
+                     domain age, breach presence
+    Free tier:       Yes — basic queries
+    Where to get:    https://emailrep.io/
+
+    Steps:
+      1. Go to https://emailrep.io/key
+      2. Enter your email address
+      3. API key is emailed to you
+      4. Copy it
+
+    Works without it? Yes — email profiling works, just without
+                      reputation scoring
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.11  NUMVERIFY API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Phone number validation — carrier, location,
+                     line type (mobile/landline)
+    Free tier:       100 requests/month
+    Where to get:    https://numverify.com/
+
+    Steps:
+      1. Sign up at https://numverify.com/product
+      2. Choose Free plan
+      3. Dashboard > API Access Key > Copy
+
+    Works without it? Yes — IPQS handles phone lookups as fallback
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.12  IPQS (IPQUALITYSCORE) API KEY
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Phone fraud scoring, VoIP detection, carrier info,
+                     active line status
+    Free tier:       ~200 requests/month
+    Where to get:    https://www.ipqualityscore.com/
+
+    Steps:
+      1. Create account at the link above
+      2. Dashboard > API Settings > Copy your Private Key
+
+    Works without it? Yes — phone profiling works via phonenumbers
+                      library + NumVerify
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.13  SERPAPI KEY (Image Recon)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Google Lens reverse image search + Yandex reverse
+                     image search (API-based, no browser needed)
+    Free tier:       100 searches/month
+    Where to get:    https://serpapi.com/
+
+    Steps:
+      1. Sign up at the link above
+      2. Dashboard > API Key > Copy
+
+    Works without it? Partially — falls back to browser-based Yandex
+                      (needs Chrome installed)
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.14  GOOGLE VISION CREDENTIALS (Image Recon)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Image analysis — object detection, landmark
+                     recognition, web detection, face detection
+    Free tier:       1,000 units/month
+    Where to get:    https://console.cloud.google.com/
+
+    Steps:
+      1. Go to Google Cloud Console
+      2. Create a new project (or use existing)
+      3. Search for "Cloud Vision API" and click Enable
+      4. Go to "IAM & Admin" > "Service Accounts"
+      5. Click "Create Service Account"
+      6. Give it a name, click through
+      7. On the service account page, go to "Keys" tab
+      8. Click "Add Key" > "Create new key" > JSON > Create
+      9. A .json file downloads — save it somewhere safe
+         (e.g., C:\Users\YourName\osint-vision.json)
+     10. In the GUI, paste the FULL FILE PATH to the .json file
+         (e.g., C:\Users\YourName\osint-vision.json)
+
+    NOTE: You paste the FILE PATH, not the key contents.
+    Works without it? Yes — image recon works with EXIF, ELA, OCR
+
+  ────────────────────────────────────────────────────────────────────────────
+  4.15  TINEYE API KEY (Image Recon)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    TinEye reverse image search — finds where an
+                     image appears online
+    Free tier:       None — PAID only
+    Where to get:    https://tineye.com/developer/signup
+
+    Steps:
+      1. Sign up for developer account
+      2. Purchase a plan
+      3. Get API key from dashboard
+
+    Works without it? Yes — falls back to opening TinEye in your
+                      browser for manual search
+
+
+================================================================================
+  5. LOGIN-BASED CREDENTIALS (Not API Keys)
+================================================================================
+
+  ────────────────────────────────────────────────────────────────────────────
+  5.1  LINKEDIN SESSION COOKIE (li_at)
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Authenticates LinkedIn scraping for full profile data
+    NOT an API key:  It's a browser session cookie
+
+    How to get:
+      1. Open Google Chrome
+      2. Go to https://www.linkedin.com/ and log in
+      3. Press F12 (opens DevTools)
+      4. Click the "Application" tab at the top
+      5. In the left sidebar: Cookies > https://www.linkedin.com
+      6. Find the cookie named "li_at"
+      7. Copy its Value (long string of characters)
+      8. Paste into "LinkedIn Cookie (li_at)" field in Settings
+
+    Expires?          Yes — typically lasts a few months.
+                      Re-extract when it stops working.
+    Works without it? Partially — LinkedIn scraping works with
+                      limited public data via Bing fallback
+
+  ────────────────────────────────────────────────────────────────────────────
+  5.2  INSTAGRAM LOGIN
+  ────────────────────────────────────────────────────────────────────────────
+
+    What it does:    Authenticates Instagram scraping via Instaloader
+    How it works:    The tool AUTO-PROMPTS you — you don't enter
+                     credentials in Settings
+
+    Steps:
+      1. Run a scan that involves an Instagram username
+      2. A login dialog appears automatically
+      3. Enter your Instagram username and password
+      4. Session is saved locally for future scans
+
+    2FA:             If your Instagram has 2FA enabled, you'll be
+                     prompted for the verification code
+    Works without it? Partially — only public profiles visible;
+                      private profiles require login
+
+
+================================================================================
+  6. OTHER SETTINGS
+================================================================================
+
+  ────────────────────────────────────────────────────────────────────────────
+  TOR PROXY SETTINGS
+  ────────────────────────────────────────────────────────────────────────────
+
+    Tor Proxy Host:   127.0.0.1  (don't change unless using remote Tor)
+    Tor Proxy Port:   9150       (Tor Browser default)
+                                 (standalone Tor service uses 9050)
+
+  ────────────────────────────────────────────────────────────────────────────
+  SCAN SETTINGS
+  ────────────────────────────────────────────────────────────────────────────
+
+    Rate Limit Delay:   0.5 seconds (delay between module calls;
+                        increase if getting rate-limited)
+    Request Timeout:    30 seconds  (how long to wait for each
+                        API response)
+
+  ────────────────────────────────────────────────────────────────────────────
+  FEATURE TOGGLES
+  ────────────────────────────────────────────────────────────────────────────
+
+    All scanning modules can be individually enabled/disabled via
+    checkboxes in Settings. Everything is ON by default except:
+
+      - Face Analysis  — OFF by default (needs DeepFace, heavyweight)
+      - Face Match     — OFF by default (needs DeepFace + reference image)
+
+
+================================================================================
+  7. PRIORITY — WHAT TO GET FIRST
+================================================================================
+
+    Priority    Key                          Why
+    ────────    ───────────────────────────  ──────────────────────────────
+    1st         Brave Search API Key         Used by almost every scan type
+    2nd         GitHub Token                 Free, unlimited, quick setup
+    3rd         Reddit Client ID + Secret    Free, enables full Reddit scan
+    4th         SerpApi Key                  Powers reverse image search
+    5th         Shodan + ipinfo + AbuseIPDB  Complete IP profiling suite
+    6th         Everything else              Based on your specific needs
+
+    The tool works with ZERO API keys — you just get more
+    comprehensive results with each key you add.
+
+
+================================================================================
+  8. FAQ
+================================================================================
+
+  Q: Where is my data stored?
+  A: In a "data" folder next to the .exe (data\osint.db). It's created
+     automatically. All data stays local on your machine.
+
+  Q: Can I see past scans?
+  A: Yes — click the "History" tab. All past scans are stored and
+     retrievable. Click any row to view full results.
+
+  Q: How do I reset everything?
+  A: Delete data\osint.db and relaunch. The setup wizard will appear
+     again for a fresh start.
+
+  Q: How do I backup my data?
+  A: Copy the data\osint.db file somewhere safe.
+
+  Q: Do I need SQLite installed?
+  A: No — SQLite is built into the .exe. No database software needed.
+
+  Q: Do I need Python installed?
+  A: No — everything is bundled in the .exe.
+
+  Q: Do I need Brave Browser?
+  A: No — the tool uses the Brave Search API (web service), not the
+     browser. Only Google Chrome is needed for browser automation.
+
+  Q: The app won't start / crashes immediately?
+  A: Make sure the _internal folder is next to the .exe. Both are
+     required. Also ensure you're on Windows 10/11 64-bit.
+
+  Q: Where are generated reports?
+  A: In the "reports" folder next to the .exe (created automatically).
+
+  Q: Where are log files?
+  A: In the "logs" folder next to the .exe. You can also view them
+     inside the app by clicking the log icon in the header bar.
+
+
+================================================================================
+  For issues or questions, contact the person who shared this tool.
+================================================================================

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT Profiler — Intelligence Suite</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+  <!-- Ambient Drifting Aurora Orbs + Interactive Constellation Canvas -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+  <canvas id="bgConstellation"></canvas>
+
+  <!-- ==================== DYNAMIC WEB LOGIN / SETUP PORTAL ==================== -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-radar-crest">
+        <svg viewBox="0 0 100 100" width="66" height="66">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--heather)" stroke-opacity="0.28" stroke-width="2" />
+          <circle cx="50" cy="50" r="28" fill="none" stroke="var(--sage-mid)" stroke-opacity="0.4" stroke-width="1.8" stroke-dasharray="4 4" />
+          <g class="radar-sweep">
+            <path d="M50,50 L50,6 A44,44 0 0,1 90,32 Z" fill="var(--heather)" fill-opacity="0.28" />
+            <line x1="50" y1="50" x2="50" y2="6" stroke="var(--heather)" stroke-width="2.5" />
+          </g>
+          <circle cx="50" cy="50" r="6" fill="var(--ochre)" />
+        </svg>
+      </div>
+      <div style="text-align:center; margin-bottom:14px;">
+        <h2 style="font-size:20px; font-weight:900; letter-spacing:0.3px;" id="authTitle">OSINT PROFILER</h2>
+        <p style="font-size:12.5px; color:var(--text-secondary);" id="authSubtitle">
+          Sign in to open the Criminal Profiling &amp; Intelligence Suite
+        </p>
+      </div>
+
+      <!-- Mode A: Sign In -->
+      <div id="authSignInBox">
+        <div class="auth-field">
+          <label>Analyst Username</label>
+          <div class="auth-input-row">
+            <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <div class="auth-input-row">
+            <input type="password" id="loginPass" placeholder="Enter password" />
+            <button class="btn btn-sm" type="button" id="togglePassBtn" style="border:none; background:transparent;">👁</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:11px; font-size:12.5px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-secondary);">
+            <input type="checkbox" id="loginRemember" checked /> Remember username
+          </label>
+          <a href="#" id="openRecoveryLink" style="color:var(--heather); font-weight:700; text-decoration:none;">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary" id="loginSubmitBtn" style="width:100%; margin-top:16px; padding:11px; font-size:14px;">
+          Authenticate &amp; Enter Suite →
+        </button>
+      </div>
+
+      <!-- Mode B: TOTP 2FA -->
+      <div id="authTotpBox" style="display:none;">
+        <div class="auth-field">
+          <label>6-Digit Authenticator Code (2FA)</label>
+          <div class="auth-input-row">
+            <input type="text" id="totpInput" maxlength="6" placeholder="000000" style="text-align:center; font-family:var(--font-mono); font-size:18px; letter-spacing:5px;" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button class="btn" id="totpBackBtn" style="flex:1;">← Back</button>
+          <button class="btn btn-primary" id="totpVerifyBtn" style="flex:2;">Verify 2FA</button>
+        </div>
+      </div>
+
+      <!-- Mode C: First-Time Admin Setup -->
+      <div id="authSetupBox" style="display:none;">
+        <div class="auth-field">
+          <label>Admin Username (3–32 chars)</label>
+          <div class="auth-input-row"><input type="text" id="setupUser" placeholder="e.g. vaibhav" /></div>
+        </div>
+        <div class="auth-field">
+          <label>Display Name</label>
+          <div class="auth-input-row"><input type="text" id="setupDisplay" placeholder="e.g. Vaibhav Agarwal" /></div>
+        </div>
+        <div class="auth-field">
+          <label>Master Password (min 8 chars)</label>
+          <div class="auth-input-row"><input type="password" id="setupPass" placeholder="Create strong password" /></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="auth-field">
+            <label>Recovery Answer 1 (First Pet?)</label>
+            <div class="auth-input-row"><input type="text" id="setupA1" placeholder="Answer 1" /></div>
+          </div>
+          <div class="auth-field">
+            <label>Recovery Answer 2 (Birth City?)</label>
+            <div class="auth-input-row"><input type="text" id="setupA2" placeholder="Answer 2" /></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="setupSubmitBtn" style="width:100%; margin-top:16px; padding:11px;">
+          Initialize Vault &amp; Launch →
+        </button>
+      </div>
+
+      <!-- Mode D: Password Recovery -->
+      <div id="authRecoveryBox" style="display:none;">
+        <div id="recStep1">
+          <div class="auth-field">
+            <label>Account Username</label>
+            <div class="auth-input-row"><input type="text" id="recUser" placeholder="Enter your username" /></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:15px;">
+            <button class="btn" id="recCancelBtn" style="flex:1;">← Cancel</button>
+            <button class="btn btn-primary" id="recNextBtn" style="flex:2;">Load Security Questions</button>
+          </div>
+        </div>
+        <div id="recStep2" style="display:none;">
+          <div class="auth-field">
+            <label id="recQ1Lbl">Security Question 1</label>
+            <div class="auth-input-row"><input type="text" id="recA1" placeholder="Your answer" /></div>
+          </div>
+          <div class="auth-field">
+            <label id="recQ2Lbl">Security Question 2</label>
+            <div class="auth-input-row"><input type="text" id="recA2" placeholder="Your answer" /></div>
+          </div>
+          <div class="auth-field">
+            <label>New Password (min 8 chars)</label>
+            <div class="auth-input-row"><input type="password" id="recNewPass" placeholder="New password" /></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:15px;">
+            <button class="btn" id="recBack2Btn" style="flex:1;">← Back</button>
+            <button class="btn btn-primary" id="recResetBtn" style="flex:2;">Reset Password</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-error" id="authErrorBox"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE SHELL ==================== -->
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">◈</div>
+        <div class="brand-text">
+          <h1>OSINT PROFILER</h1>
+          <span id="appVersionLbl">INTELLIGENCE SUITE v2.1</span>
+        </div>
+      </div>
+
+      <div class="nav-list">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-btn active" data-page="scan">
+          <span class="nav-icon">⚡</span>
+          <span>Command &amp; Scan</span>
+        </button>
+        <button class="nav-btn" data-page="results">
+          <span class="nav-icon">🎯</span>
+          <span>Intelligence Results</span>
+          <span class="nav-badge" id="navBadgeResults">0</span>
+        </button>
+        <button class="nav-btn" data-page="brief">
+          <span class="nav-icon">🧠</span>
+          <span>Intel Dossier</span>
+        </button>
+        <button class="nav-btn" data-page="image_recon">
+          <span class="nav-icon">🛰️</span>
+          <span>Image Recon Lab</span>
+        </button>
+
+        <div class="nav-group-label">Archives</div>
+        <button class="nav-btn" data-page="history">
+          <span class="nav-icon">🗂️</span>
+          <span>Scan History</span>
+          <span class="nav-badge" id="navBadgeHistory">0</span>
+        </button>
+        <button class="nav-btn" data-page="reports">
+          <span class="nav-icon">📄</span>
+          <span>Reports Vault</span>
+        </button>
+
+        <div class="nav-group-label">System</div>
+        <button class="nav-btn" data-page="health">
+          <span class="nav-icon">🩺</span>
+          <span>API &amp; Login Health</span>
+          <span class="nav-badge warn" id="navBadgeHealth">!</span>
+        </button>
+        <button class="nav-btn" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings &amp; Logs</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-telemetry">
+          <span class="pulse-dot telemetry-dot"></span>
+          <span id="sidebarClock">--:--:--</span>
+          <div class="signal-bars" id="sidebarSignalBars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span style="margin-left:auto; opacity:0.85;" id="sidebarStateLbl">ONLINE</span>
+        </div>
+        <div class="user-pill">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-meta">
+            <div class="u-name" id="userNameLbl">Analyst</div>
+            <div class="u-role" id="userRoleLbl">ADMIN</div>
+          </div>
+          <button class="btn btn-sm btn-sidebar" id="accountBtn" title="Account &amp; 2FA">👤</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-sidebar" style="flex:1;" id="themeToggleBtn">☀️ Sage Silk</button>
+          <button class="btn btn-sm btn-sidebar btn-logout" style="flex:1;" id="logoutBtn">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="pageTitle">Command &amp; Live Scan</h2>
+          <div class="live-indicator" id="liveScanBadge">
+            <span class="pulse-dot"></span>
+            <span id="liveScanText">Scanning…</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="db-chip" id="dbStatsChip">0 targets · 0 findings</span>
+          <button class="btn btn-sm" id="quickBatchBtn">📦 Batch Scan</button>
+          <button class="btn btn-sm" id="quickCompareBtn">⚖️ Compare</button>
+          <button class="btn btn-sm" id="quickDbBtn">🗄️ DB</button>
+        </div>
+        <div class="scan-beam" id="topScanBeam"></div>
+      </header>
+
+      <div class="page-scroll">
+        <!-- ==================== PAGE 1: COMMAND & SCAN ==================== -->
+        <section class="page active" id="page-scan">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Targets Profiled</div>
+              <div class="kpi-value" id="kpiSuspects">0</div>
+              <div class="kpi-sub">Stored in local vault</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Correlated Findings</div>
+              <div class="kpi-value" id="kpiFindings">0</div>
+              <div class="kpi-sub">Across 30+ OSINT collectors</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Operational Engines</div>
+              <div class="kpi-value" id="kpiEngines">—</div>
+              <div class="kpi-sub" id="kpiEnginesSub">Checking status…</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Target Exposure</div>
+              <div class="kpi-value" id="kpiLastScore">—</div>
+              <div class="kpi-sub" id="kpiLastTarget">No target selected</div>
+            </div>
+          </div>
+
+          <div class="scan-hero">
+            <div class="radar-box" id="heroRadarBox">
+              <svg viewBox="0 0 100 100" width="86" height="86">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="var(--heather)" stroke-opacity="0.30" stroke-width="2" />
+                <circle cx="50" cy="50" r="31" fill="none" stroke="var(--sage-mid)" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3" />
+                <circle cx="50" cy="50" r="16" fill="none" stroke="var(--ochre)" stroke-opacity="0.40" stroke-width="1.5" />
+                <line x1="4" y1="50" x2="96" y2="50" stroke="var(--border)" stroke-width="1" />
+                <line x1="50" y1="4" x2="50" y2="96" stroke="var(--border)" stroke-width="1" />
+                <g class="radar-sweep">
+                  <path d="M50,50 L50,4 A46,46 0 0,1 92,31 Z" fill="var(--heather)" fill-opacity="0.26" />
+                  <line x1="50" y1="50" x2="50" y2="4" stroke="var(--heather)" stroke-width="2.4" />
+                </g>
+                <circle cx="50" cy="50" r="5" fill="var(--ochre)" />
+              </svg>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h3 style="font-size:16.5px; font-weight:850;">Target Acquisition Radar</h3>
+                  <p style="font-size:12.5px; color:var(--text-secondary);">
+                    Enter a username, email, phone (+country), IPv4/IPv6, or domain. Shortcut:
+                    <kbd style="font-family:var(--font-mono); padding:1px 6px; border:1px solid var(--border); border-radius:4px;">Ctrl+K</kbd>
+                  </p>
+                </div>
+              </div>
+
+              <div class="scan-bar-row">
+                <div class="scan-input-wrap">
+                  <input
+                    id="targetInput"
+                    class="scan-input"
+                    type="text"
+                    placeholder="e.g. rnawdetv, suspect@domain.com, +919876543210, 8.8.8.8, example.com"
+                    autocomplete="off"
+                  />
+                  <span class="type-pill" id="detectedTypePill">AUTO</span>
+                </div>
+                <button class="btn btn-primary" id="startScanBtn" style="padding:11px 22px; font-size:14px;">
+                  ▶ Start Scan
+                </button>
+                <button class="btn btn-danger" id="stopScanBtn" style="padding:11px 18px; display:none;">
+                  ■ Stop
+                </button>
+              </div>
+
+              <div class="scope-row" id="platformScopeRow">
+                <span style="font-size:11px; font-weight:800; color:var(--text-muted); margin-right:4px;">
+                  PLATFORM SCOPE:
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <h3 style="font-size:14.5px; font-weight:850;">Live Module Execution Matrix</h3>
+                <p style="font-size:12px; color:var(--text-muted);">
+                  Real-time telemetry: <strong style="color:var(--sage);">Found</strong> ·
+                  <span>Checked (No Hit)</span> ·
+                  <strong style="color:var(--ochre);">Skipped / Auth Expired</strong> ·
+                  <strong style="color:var(--rose);">Error</strong>
+                </p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="toggleConsoleBtn">⌨️ Live Console</button>
+                <button class="btn btn-sm btn-ochre" id="jumpResultsBtn" style="display:none;">Inspect Results →</button>
+              </div>
+            </div>
+
+            <div class="matrix-grid" id="moduleMatrixGrid"></div>
+            <div class="console-box" id="scanConsoleBox" style="display:none;">Ready for target acquisition…</div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 2: INTELLIGENCE RESULTS ==================== -->
+        <section class="page" id="page-results">
+          <div id="resultsEmptyState" class="card empty-state">
+            <h4>No Intelligence Loaded Yet</h4>
+            <p>Run a scan from Command &amp; Scan or load a previous target from Scan History.</p>
+          </div>
+
+          <div id="resultsContentWrap" style="display:none;">
+            <div class="card results-header-card">
+              <div class="target-headline">
+                <span class="type-pill" id="resTargetType">USERNAME</span>
+                <h3 id="resTargetValue">—</h3>
+                <span style="font-size:12px; color:var(--text-muted); font-family:var(--font-mono);" id="resMetaStamp"></span>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px;">
+                <div class="ring-gauge-wrap">
+                  <svg width="42" height="42" viewBox="0 0 44 44">
+                    <circle cx="22" cy="22" r="17" fill="none" stroke="var(--border)" stroke-width="4.5" />
+                    <circle
+                      id="resRingCircle"
+                      cx="22" cy="22" r="17"
+                      fill="none"
+                      stroke="var(--sage)"
+                      stroke-width="4.5"
+                      stroke-linecap="round"
+                      stroke-dasharray="0 107"
+                      transform="rotate(-90 22 22)"
+                      style="transition: stroke-dasharray 0.7s ease, stroke 0.3s ease;"
+                    />
+                  </svg>
+                  <div>
+                    <div style="font-size:10px; font-weight:800; color:var(--text-muted); letter-spacing:0.7px;">EXPOSURE</div>
+                    <div style="font-family:var(--font-mono); font-weight:900; font-size:13.5px;" id="resThreatLabel">LOW (0%)</div>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btnExportPdf">📄 PDF Report</button>
+                <button class="btn btn-sm" id="btnExportJson">{ } JSON</button>
+                <button class="btn btn-sm btn-ochre" id="btnOpenGraph">🕸️ Interactive Graph</button>
+                <button class="btn btn-sm btn-ochre" id="btnOpenTimeline">⏱️ Timeline</button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span style="font-size:11.5px; font-weight:900; letter-spacing:1.1px; color:var(--heather);">
+                  EXECUTIVE INTELLIGENCE SUMMARY
+                </span>
+                <span style="font-size:12px; font-family:var(--font-mono); color:var(--text-secondary);" id="resCountsSummary"></span>
+              </div>
+              <div class="conclusion-list" id="resConclusionList"></div>
+              <div id="resModuleAuditStrip" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted); display:none;"></div>
+            </div>
+
+            <div class="filter-toolbar">
+              <input
+                type="text"
+                class="search-box"
+                id="findingsSearchInput"
+                placeholder="Filter findings by platform, keyword, HTTP code, or URL…"
+              />
+              <button class="pill-tab active" data-cat="all">All</button>
+              <button class="pill-tab" data-cat="verified">✓ Verified</button>
+              <button class="pill-tab" data-cat="needs_check">⚠ Needs Check</button>
+              <button class="pill-tab" data-cat="profile">Profiles</button>
+              <button class="pill-tab" data-cat="breach">Breaches &amp; Leaks</button>
+              <button class="pill-tab" data-cat="network">Network &amp; Geo</button>
+              <span style="font-size:12px; font-family:var(--font-mono); font-weight:700; color:var(--text-muted);" id="filterMatchCount"></span>
+            </div>
+
+            <div class="source-strip" id="sourceFilterStrip"></div>
+            <div class="findings-list" id="findingsCardsContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 3: INTEL DOSSIER ==================== -->
+        <section class="page" id="page-brief">
+          <div id="briefContainer" class="card empty-state">
+            <h4>No Dossier Available</h4>
+            <p>Complete or select a scan to view its synthesized Intelligence Dossier.</p>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 4: WEB IMAGE RECON LAB ==================== -->
+        <section class="page" id="page-image_recon">
+          <div class="img-lab-grid">
+            <div class="card">
+              <h3 style="font-size:15px; font-weight:850; margin-bottom:10px;">Evidence Image Acquisition</h3>
+              <div class="img-drop-box" id="imgPreviewCard">
+                <img id="imgPreviewThumb" class="img-preview-thumb" alt="Selected evidence preview" />
+                <div id="imgPlaceholderHint">
+                  <div style="font-size:28px; margin-bottom:4px;">🛰️</div>
+                  <div style="font-weight:800; font-size:13.5px;">Select Local Photo or Paste Image URL</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">JPEG · PNG · WEBP · HEIC · TIFF</div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnBrowsePrimaryImg">📂 Browse Local Image…</button>
+              </div>
+              <div id="imgFileMetaLbl" style="margin-top:8px; font-size:12px; font-family:var(--font-mono); color:var(--text-secondary);"></div>
+
+              <div style="margin-top:12px;">
+                <label style="font-size:11px; font-weight:800; color:var(--text-muted);">OR DIRECT IMAGE URL</label>
+                <input type="text" class="search-box" id="imgUrlInput" style="width:100%; margin-top:4px;" placeholder="https://example.com/photo.jpg" />
+              </div>
+
+              <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+                <label style="font-size:11px; font-weight:800; color:var(--text-muted);">OPTIONAL 1:1 FACE MATCH REFERENCE</label>
+                <div style="display:flex; gap:6px; margin-top:5px; align-items:center;">
+                  <button class="btn btn-sm" id="btnBrowseRefImg">👤 Pick Reference Face…</button>
+                  <button class="btn btn-sm" id="btnClearRefImg" style="display:none;">✕</button>
+                  <span id="refImgNameLbl" style="font-size:11.5px; font-family:var(--font-mono); color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">None</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <h3 style="font-size:15.5px; font-weight:850;">12-Engine Forensic &amp; Reverse-Image Pipeline</h3>
+                    <p style="font-size:12px; color:var(--text-secondary);">
+                      Combines local ML/forensics (EXIF/GPS, ELA tamper, OCR, AI-gen detector, Steganography, GeoCLIP GPS, DeepFace) with Google Vision &amp; SerpAPI Lens.
+                    </p>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary" id="btnStartImgRecon">▶ Run Forensic Analysis</button>
+                    <button class="btn btn-danger" id="btnStopImgRecon" style="display:none;">■ Stop</button>
+                  </div>
+                </div>
+
+                <div class="scope-row" id="imgEngineScopeRow" style="margin-top:14px;"></div>
+
+                <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+                  <span style="font-size:11px; font-weight:800; color:var(--text-muted);">ONE-CLICK BROWSER REVERSE SEARCH:</span>
+                  <button class="btn btn-sm" onclick="openImgBrowser('lens')">🔍 Google Lens</button>
+                  <button class="btn btn-sm" onclick="openImgBrowser('yandex')">🧭 Yandex</button>
+                  <button class="btn btn-sm" onclick="openImgBrowser('tineye')">👁 TinEye</button>
+                  <button class="btn btn-sm" onclick="openImgBrowser('bing')">🌐 Bing Visual</button>
+                </div>
+
+                <div class="matrix-grid" id="imgEngineMatrixGrid" style="margin-top:14px;"></div>
+              </div>
+
+              <div class="console-box" id="imgConsoleBox" style="max-height:130px; margin-top:12px;">Select an image and press Run Forensic Analysis…</div>
+            </div>
+          </div>
+
+          <div id="imgResultsWrap" style="display:none;">
+            <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:14px;">Forensic Findings (<span id="imgFindingsCount">0</span>)</strong>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-primary" id="btnImgOpenFullResults">Open in Full Intelligence Results →</button>
+              </div>
+            </div>
+            <div class="findings-list" id="imgFindingsList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 5: SCAN HISTORY ==================== -->
+        <section class="page" id="page-history">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+              <div>
+                <h3 style="font-size:15.5px; font-weight:850;">Investigation Archive</h3>
+                <p style="font-size:12px; color:var(--text-muted);">Click any target to inspect its findings, graph, timeline, or dossier.</p>
+              </div>
+              <input type="text" class="search-box" id="historySearchInput" style="max-width:300px;" placeholder="Filter history…" />
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Target</th>
+                  <th>Findings</th>
+                  <th>Captured</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 6: REPORTS VAULT ==================== -->
+        <section class="page" id="page-reports">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <div>
+                <h3 style="font-size:15.5px; font-weight:850;">Generated Reports &amp; Exports</h3>
+                <p style="font-size:12px; color:var(--text-muted);">PDF dossiers, JSON exports, and Sherlock CSV captures.</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="openReportsFolderBtn">📂 Open Reports Folder</button>
+                <button class="btn btn-sm" id="refreshReportsBtn">↻ Refresh</button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Format</th>
+                  <th>Filename</th>
+                  <th>Folder</th>
+                  <th>Size</th>
+                  <th>Modified</th>
+                  <th style="text-align:right;">Open</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 7: API & SESSION HEALTH ==================== -->
+        <section class="page" id="page-health">
+          <div class="card" style="margin-bottom:16px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <h3 style="font-size:16px; font-weight:850;">API Keys &amp; Session Health Diagnostics</h3>
+              <p style="font-size:12.5px; color:var(--text-secondary);">
+                Live-probe all 16 services in ~3 seconds and update expired tokens or browser cookies right inline with instant hot-reload.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="runLiveHealthBtn">⚡ Run Live Health Check</button>
+          </div>
+          <div class="health-grid" id="healthCardsGrid"></div>
+        </section>
+
+        <!-- ==================== PAGE 8: SETTINGS & LOGS ==================== -->
+        <section class="page" id="page-settings">
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="font-size:15.5px; font-weight:850;">Scanner Module Toggles &amp; Network Tuning</h3>
+                <p style="font-size:12px; color:var(--text-muted);">Applies immediately to new scans without restarting.</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="adminUsersBtn" style="display:none;">👥 Manage Users</button>
+                <button class="btn btn-primary btn-sm" id="saveSettingsBtn">💾 Save All Settings</button>
+              </div>
+            </div>
+
+            <div class="settings-grid" id="settingsTogglesGrid"></div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+              <div>
+                <label style="font-size:11px; color:var(--text-muted); font-weight:800;">REQUEST TIMEOUT (SEC)</label>
+                <input type="number" class="search-box" style="width:100%; margin-top:4px;" id="cfgTimeout" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted); font-weight:800;">MAX RETRIES</label>
+                <input type="number" class="search-box" style="width:100%; margin-top:4px;" id="cfgRetries" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted); font-weight:800;">RATE LIMIT DELAY (SEC)</label>
+                <input type="text" class="search-box" style="width:100%; margin-top:4px;" id="cfgDelay" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted); font-weight:800;">TOR PROXY (HOST:PORT)</label>
+                <div style="display:flex; gap:6px; margin-top:4px;">
+                  <input type="text" class="search-box" style="min-width:0; flex:2;" id="cfgTorHost" placeholder="127.0.0.1" />
+                  <input type="text" class="search-box" style="min-width:0; flex:1;" id="cfgTorPort" placeholder="9150" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:14.5px; font-weight:850;">Application Audit Log</h3>
+                <span style="font-size:11.5px; font-family:var(--font-mono); color:var(--text-muted);" id="logFileNameLbl">logs/</span>
+              </div>
+              <button class="btn btn-sm" id="refreshLogsBtn">↻ Refresh Logs</button>
+            </div>
+            <div class="console-box" id="appLogViewerBox" style="max-height:280px;">Loading logs…</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Interactive Full-Screen Graph & Timeline Viewer Modal -->
+  <div class="modal-backdrop" id="vizModal">
+    <div class="modal-card viz-wide">
+      <div style="padding:12px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--bg-elevated);">
+        <strong id="vizModalTitle" style="font-size:14px; font-weight:850;">Interactive Visualization</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-ochre" id="vizOpenExternalBtn">↗ Open in Browser</button>
+          <button class="btn btn-sm" id="vizCloseBtn">✕ Close</button>
+        </div>
+      </div>
+      <iframe id="vizModalFrame" class="viz-iframe"></iframe>
+    </div>
+  </div>
+
+  <!-- JSON Preview Modal -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-card">
+      <div style="padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <strong id="jsonModalTitle" style="font-family:var(--font-mono); font-size:13.5px;">Exported JSON</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="jsonModalCopyBtn">Copy JSON</button>
+          <button class="btn btn-sm" id="jsonModalCloseBtn">✕ Close</button>
+        </div>
+      </div>
+      <pre id="jsonModalBody" style="padding:16px; overflow:auto; font-family:var(--font-mono); font-size:12px; color:var(--text-primary); flex:1;"></pre>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

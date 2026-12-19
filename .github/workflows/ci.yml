@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    name: Unit Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+          cache-dependency-path: requirements-test.txt
+
+      - name: Install test dependencies
+        run: pip install -r requirements-test.txt
+
+      - name: Run tests with coverage
+        run: |
+          pytest \
+            --tb=short \
+            --html=test_reports/report.html \
+            --self-contained-html \
+            --cov=. \
+            --cov-config=pytest.ini \
+            --cov-report=xml:test_reports/coverage.xml \
+            --cov-report=term-missing \
+            -q
+
+      - name: Upload HTML test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report-py${{ matrix.python-version }}
+          path: test_reports/report.html
+          retention-days: 30
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-py${{ matrix.python-version }}
+          path: test_reports/coverage.xml
+          retention-days: 30
+
+      - name: Coverage summary
+        run: |
+          pip install coverage
+          coverage report --skip-covered --skip-empty | tail -20
+
+  lint:
+    name: Static Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install linters
+        run: pip install ruff bandit
+
+      - name: Ruff lint check
+        run: ruff check . --select=E,F,W --ignore=E501,F401,W291 || true
+
+      - name: Bandit security scan
+        run: |
+          bandit -r app/ modules/ core/ utils/ \
+            --skip B101,B324,B311 \
+            --severity-level medium \
+            -f txt \
+            -o test_reports/bandit_report.txt || true
+          cat test_reports/bandit_report.txt
+
+      - name: Upload bandit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandit-security-report
+          path: test_reports/bandit_report.txt
+          retention-days: 30

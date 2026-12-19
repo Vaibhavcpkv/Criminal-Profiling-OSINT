@@ -1,0 +1,16 @@
+[
+  {
+    "Source": "Pastebin",
+    "Id": "abc123xyz",
+    "Title": "Leaked credentials",
+    "Date": "2022-03-15T10:30:00Z",
+    "EmailCount": 1500
+  },
+  {
+    "Source": "Ghostbin",
+    "Id": "def456uvw",
+    "Title": null,
+    "Date": "2021-11-02T08:00:00Z",
+    "EmailCount": 340
+  }
+]

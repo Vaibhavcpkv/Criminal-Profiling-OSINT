@@ -4,59 +4,65 @@ Centralized logging for the application
 """
 
 import logging
+import os
 import sys
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 
 def setup_logger(name: str = "OSINT_Profiler", log_file: str = None, level=logging.INFO):
     """
     Setup logger with file and console handlers
-    
+
     Args:
         name: Logger name
         log_file: Path to log file (if None, uses default)
         level: Logging level
-        
+
     Returns:
         Logger instance
     """
     # Create logger
     logger = logging.getLogger(name)
     logger.setLevel(level)
-    
+
     # Prevent duplicate handlers
     if logger.handlers:
         return logger
-    
+
     # Create formatters
     detailed_formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        "%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
-    
+
     simple_formatter = logging.Formatter(
-        '%(asctime)s - %(levelname)s - %(message)s',
-        datefmt='%H:%M:%S'
+        "%(asctime)s - %(levelname)s - %(message)s", datefmt="%H:%M:%S"
     )
-    
+
     # Console handler
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(simple_formatter)
     logger.addHandler(console_handler)
-    
-    # File handler
+
+    # File handler — never pollute real logs/ when running under pytest
     if log_file is None:
-        log_dir = Path("logs")
-        log_dir.mkdir(exist_ok=True)
-        log_file = log_dir / f"osint_{datetime.now().strftime('%Y%m%d')}.log"
-    
-    file_handler = logging.FileHandler(log_file, encoding='utf-8')
+        env_log = os.environ.get("OSINT_LOG_FILE")
+        if env_log:
+            log_file = env_log
+        elif "pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST"):
+            log_file = os.devnull
+        else:
+            log_dir = Path("logs")
+            log_dir.mkdir(exist_ok=True)
+            log_file = log_dir / f"osint_{datetime.now().strftime('%Y%m%d')}.log"
+
+    file_handler = logging.FileHandler(log_file, encoding="utf-8")
     file_handler.setLevel(logging.DEBUG)
     file_handler.setFormatter(detailed_formatter)
     logger.addHandler(file_handler)
-    
+
     return logger
 
 

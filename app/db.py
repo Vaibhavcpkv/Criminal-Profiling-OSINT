@@ -3,15 +3,16 @@ Database Configuration
 SQLAlchemy setup for OSINT Profiler
 """
 
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
 import os
 from pathlib import Path
 
+from sqlalchemy import create_engine, event
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
 # Get database path from config or use default
 try:
-    from config.settings import DATABASE_URL, DATABASE_PATH
+    from config.settings import DATABASE_PATH, DATABASE_URL
 except ImportError:
     # Fallback if config not available
     BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,8 +26,19 @@ os.makedirs(os.path.dirname(DATABASE_PATH), exist_ok=True)
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False},  # Needed for SQLite
-    echo=False  # Set to True for SQL query debugging
+    pool_pre_ping=True,  # Drop stale connections automatically
+    echo=False,  # Set to True for SQL query debugging
 )
+
+
+# Enable WAL journal mode for safe concurrent writes from parallel scan threads
+@event.listens_for(engine, "connect")
+def _set_wal_mode(dbapi_conn, connection_record):
+    cursor = dbapi_conn.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA synchronous=NORMAL")
+    cursor.close()
+
 
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -41,11 +53,11 @@ def init_db():
     """
     try:
         # Import all models so they're registered with Base
-        from app.models import Suspect, Finding
-        
+        from app.models import Finding, Suspect, User
+
         # Create all tables
         Base.metadata.create_all(bind=engine)
-        
+
         return True
     except Exception as e:
         print(f"❌ Database initialization failed: {e}")
@@ -75,18 +87,18 @@ def get_db_stats():
     Get database statistics
     """
     try:
-        from app.models import Suspect, Finding
-        
+        from app.models import Finding, Suspect, User
+
         db = SessionLocal()
         try:
             total_suspects = db.query(Suspect).count()
             total_findings = db.query(Finding).count()
-            
+
             return {
                 "suspects": total_suspects,
                 "findings": total_findings,
                 "database_path": str(DATABASE_PATH),
-                "database_size": os.path.getsize(DATABASE_PATH) if check_db_exists() else 0
+                "database_size": os.path.getsize(DATABASE_PATH) if check_db_exists() else 0,
             }
         finally:
             db.close()
@@ -96,19 +108,19 @@ def get_db_stats():
             "findings": 0,
             "database_path": str(DATABASE_PATH),
             "database_size": 0,
-            "error": str(e)
+            "error": str(e),
         }
 
 
 if __name__ == "__main__":
     # Test database initialization
     print("Testing database initialization...")
-    
+
     if init_db():
         print("✅ Database initialized successfully!")
-        
+
         stats = get_db_stats()
-        print(f"\n📊 Database Stats:")
+        print("\n📊 Database Stats:")
         print(f"  Path: {stats['database_path']}")
         print(f"  Suspects: {stats['suspects']}")
         print(f"  Findings: {stats['findings']}")

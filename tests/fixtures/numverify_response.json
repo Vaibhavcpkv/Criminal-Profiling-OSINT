@@ -1,0 +1,12 @@
+{
+  "valid": true,
+  "number": "919876543210",
+  "local_format": "09876543210",
+  "international_format": "+919876543210",
+  "country_prefix": "+91",
+  "country_code": "IN",
+  "country_name": "India",
+  "location": "Maharashtra",
+  "carrier": "Vodafone India",
+  "line_type": "mobile"
+}

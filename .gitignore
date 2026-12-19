@@ -68,17 +68,27 @@ suspects.db
 osint.db
 osint_profiler.db
 
+# Database journals
+*.db-shm
+*.db-wal
+
 # Database backups
 *.db.backup
 *.sqlite.backup
 
 # ==================== REPORTS & OUTPUTS ====================
-# Generated reports (keep folder structure, ignore files)
-reports/*.pdf
-reports/*.html
-reports/*.json
-exports/*.json
-exports/*.csv
+# Generated reports & runtime outputs (keep folder structure, ignore files)
+reports/
+!reports/.gitkeep
+exports/
+!exports/.gitkeep
+test_reports/
+CLAUDE.md
+*.session
+session-*
+
+# JSON exports folder
+json_exports/*.json
 
 # Specific output patterns
 OSINT_Report_*.pdf
@@ -98,6 +108,9 @@ config.ini
 .env.local
 .env.*.local
 secrets.json
+
+# GCP service account credentials
+osint-vision-*.json
 
 # ==================== IDE & EDITORS ====================
 # Visual Studio Code
@@ -175,6 +188,7 @@ debug.log
 # Cache
 *.cache
 .cache/
+modules/_chart_cache/
 
 # ==================== PROJECT SPECIFIC ====================
 # ChromeDriver / Selenium
@@ -214,7 +228,9 @@ screenshots/
 !LICENSE
 
 # Keep example/template files
+!config.example.ini
 !config/config.ini.example
+!OSINT_Profiler.spec
 !reports/.gitkeep
 !exports/.gitkeep
 !logs/.gitkeep
