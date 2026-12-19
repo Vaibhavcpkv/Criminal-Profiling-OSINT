@@ -20,11 +20,40 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-# Register QtWebEngine BEFORE pytest-qt constructs QApplication
+# Register QtWebEngine BEFORE pytest-qt constructs QApplication;
+# in headless CI environments where PyQt6 is not installed, install a minimal
+# PyQt6.QtCore stub so `core.worker.Worker` can be imported cleanly.
 try:
     import PyQt6.QtWebEngineWidgets  # noqa: F401
 except Exception:
-    pass
+    if "PyQt6" not in sys.modules:
+        try:
+            import PyQt6.QtCore  # noqa: F401
+        except ImportError:
+            import types
+
+            _pyqt6 = types.ModuleType("PyQt6")
+            _qtcore = types.ModuleType("PyQt6.QtCore")
+
+            class _FakeSignal:
+                def __call__(self, *args, **kwargs):
+                    return self
+
+                def connect(self, *args, **kwargs):
+                    pass
+
+                def emit(self, *args, **kwargs):
+                    pass
+
+            class _QObject:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+            _qtcore.QObject = _QObject
+            _qtcore.pyqtSignal = _FakeSignal()
+            _pyqt6.QtCore = _qtcore
+            sys.modules["PyQt6"] = _pyqt6
+            sys.modules["PyQt6.QtCore"] = _qtcore
 
 
 # ─── DB fixture ────────────────────────────────────────────────────────────

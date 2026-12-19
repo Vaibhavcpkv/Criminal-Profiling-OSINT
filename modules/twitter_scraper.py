@@ -6,11 +6,15 @@ import time
 
 import requests
 from bs4 import BeautifulSoup
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
-from webdriver_manager.chrome import ChromeDriverManager
+
+try:
+    from selenium import webdriver
+    from selenium.webdriver.chrome.options import Options
+    from selenium.webdriver.chrome.service import Service
+    from selenium.webdriver.common.by import By
+    from webdriver_manager.chrome import ChromeDriverManager
+except ImportError:  # Headless / minimal environments still support _try_fxtwitter_api
+    webdriver = Options = Service = By = ChromeDriverManager = None
 
 
 def _try_fxtwitter_api(username: str) -> dict | None:
