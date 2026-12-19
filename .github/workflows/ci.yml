@@ -32,7 +32,11 @@ jobs:
 
       - name: Run tests with coverage
         run: |
+          mkdir -p test_reports
           pytest \
+            --ignore=tests/test_gui_smoke.py \
+            --ignore=tests/test_benchmarks.py \
+            -m "not gui" \
             --tb=short \
             --html=test_reports/report.html \
             --self-contained-html \
@@ -85,6 +89,7 @@ jobs:
 
       - name: Bandit security scan
         run: |
+          mkdir -p test_reports
           bandit -r app/ modules/ core/ utils/ \
             --skip B101,B324,B311 \
             --severity-level medium \

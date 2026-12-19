@@ -7,6 +7,9 @@ pytest>=9.0
 pytest-cov>=7.0
 pytest-html>=4.0
 pytest-mock>=3.14
+hypothesis>=6.100
+pytest-benchmark>=4.0
+beautifulsoup4>=4.12
 
 # Auth / security (used in app/auth.py)
 argon2-cffi>=23.1.0

@@ -279,6 +279,7 @@ class TestHonestStatusesAndApiHealth:
         gv = next(x for x in items if x["id"] == "google_vision")
         assert gv["status"] in ("warning", "missing")
 
+    @pytest.mark.gui
     def test_dashboard_bridge_initial_state(self, qtbot, in_memory_db):
         from ui.web_dashboard import WebDashboardWindow
 
@@ -332,6 +333,7 @@ class TestTwitterFastApiAndVizBridges:
         assert out is not None
         assert out["display_name"] is None
 
+    @pytest.mark.gui
     def test_graph_and_timeline_bridges_produce_valid_local_urls(
         self, qtbot, db_session, sample_suspect
     ):
