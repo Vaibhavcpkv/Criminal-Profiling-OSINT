@@ -192,18 +192,18 @@ def get_static_health() -> list[dict]:
         sid = d["id"]
         if d.get("no_key"):
             if sid == "sherlock":
-                from modules.sherlock.sherlock_service import SHERLOCK_EXE
+                from modules.sherlock.sherlock_service import is_sherlock_available
 
-                ok = Path(SHERLOCK_EXE).exists()
+                ok = is_sherlock_available()
                 items.append(
                     {
                         **d,
                         "configured": ok,
-                        "masked": "Installed" if ok else "Missing binary",
+                        "masked": "Built-in" if ok else "Missing engine",
                         "status": "ok" if ok else "expired",
                         "summary": "Ready — scans 400+ websites locally with no API key required"
                         if ok
-                        else "sherlock.exe not found in .venv — reinstall requirements.txt",
+                        else "Sherlock engine not found — reinstall requirements.txt",
                     }
                 )
             else:
@@ -431,20 +431,30 @@ def _probe_one(item: dict, cp: configparser.ConfigParser) -> dict:
                 if r.status_code == 200:
                     out.update(status="ok", summary="Official X API v2 Bearer Token active")
                     return out
-            r2 = requests.get(
-                "https://api.fxtwitter.com/jack",
-                headers={"User-Agent": "OSINT-Profiler/2.1"},
-                timeout=8,
+            last_err = ""
+            for endpoint, label in (
+                ("https://api.fxtwitter.com/jack", "fxtwitter"),
+                ("https://api.vxtwitter.com/jack", "vxtwitter"),
+            ):
+                try:
+                    r2 = requests.get(
+                        endpoint,
+                        headers={"User-Agent": "OSINT-Profiler/2.1"},
+                        timeout=12,
+                    )
+                    if r2.status_code == 200:
+                        out.update(
+                            status="ok",
+                            summary=f"Working — fast key-free X/Twitter lookup via {label}. No API key needed.",
+                        )
+                        return out
+                    last_err = f"HTTP {r2.status_code} ({label})"
+                except Exception as exc:
+                    last_err = f"{type(exc).__name__} ({label})"
+            out.update(
+                status="warning",
+                summary=f"Public X mirrors temporarily unreachable ({last_err}) — check internet/firewall or add an X Bearer Token.",
             )
-            if r2.status_code == 200:
-                out.update(
-                    status="ok",
-                    summary="Working — fast key-free X/Twitter lookup (~0.4s per handle). No API key needed.",
-                )
-            else:
-                out.update(
-                    status="warning", summary=f"Public X lookup returned HTTP {r2.status_code}"
-                )
             return out
 
         if sid == "intelx":

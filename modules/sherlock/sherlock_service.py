@@ -4,18 +4,62 @@ Runs the sherlock CLI (installed into the same venv as this project) and parses 
 """
 
 import csv
+import importlib.util
 import os
+import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
-# Derive paths relative to this file so the tool is portable across machines.
+from config import settings as _settings
+
+# Derive paths relative to this file / executable so the tool works both from
+# source (.venv) AND as a frozen PyInstaller .exe bundle.
 _HERE = Path(__file__).resolve()
-_PROJECT_ROOT = _HERE.parent.parent.parent  # modules/sherlock/ -> modules/ -> project/
-_VENV_SCRIPTS = Path(sys.executable).parent  # same Scripts/ dir as running Python
+_PROJECT_ROOT = _settings.BASE_DIR
+_VENV_SCRIPTS = Path(sys.executable).parent
 SHERLOCK_EXE = str(_VENV_SCRIPTS / "sherlock.exe")  # Windows; falls back gracefully on POSIX
 SHERLOCK_OUTPUT_DIR = _PROJECT_ROOT / "exports" / "sherlock"
+_INPROCESS_LOCK = threading.Lock()
+
+
+def is_sherlock_available() -> bool:
+    """Return True if either the sherlock CLI binary or bundled sherlock_project package is available."""
+    if os.path.exists(SHERLOCK_EXE) or os.path.exists(str(_VENV_SCRIPTS / "sherlock")):
+        return True
+    if shutil.which("sherlock"):
+        return True
+    try:
+        return importlib.util.find_spec("sherlock_project") is not None
+    except Exception:
+        return False
+
+
+def _run_sherlock_inprocess(username: str) -> bool:
+    """Run bundled `sherlock_project.sherlock.main()` in-process (used inside frozen .exe)."""
+    import sherlock_project.sherlock as _sp
+
+    argv = [
+        "sherlock",
+        username,
+        "--csv",
+        "--folderoutput",
+        str(SHERLOCK_OUTPUT_DIR),
+        "--timeout",
+        "5",
+    ]
+    with _INPROCESS_LOCK:
+        old_argv = sys.argv
+        try:
+            sys.argv = argv
+            _sp.main()
+            return True
+        except SystemExit as se:
+            return se.code in (0, None)
+        finally:
+            sys.argv = old_argv
 
 
 def _sherlock_cmd(username: str) -> list[str]:
@@ -122,28 +166,44 @@ def run_sherlock(username: str, _retried: bool = False) -> list[dict]:
 
     if should_run:
         print(f"[>] Running Sherlock scan for '{username}' (this may take a few minutes)")
-        try:
-            result = subprocess.run(
-                _sherlock_cmd(username),
-                capture_output=True,
-                text=True,
-                timeout=300,
-            )
-            if result.returncode == 0:
-                print("[+] Sherlock scan completed")
-            else:
-                print(f"[!] Sherlock returned code {result.returncode}: {result.stderr[:200]}")
-        except FileNotFoundError:
-            print(
-                f"[X] Sherlock executable not found at {SHERLOCK_EXE} -- is it installed in the venv?"
-            )
-            return []
-        except subprocess.TimeoutExpired:
-            print("[X] Sherlock timed out after 5 minutes")
-            return []
-        except Exception as e:
-            print(f"[X] Error running Sherlock: {e}")
-            return []
+        _has_cli = (
+            os.path.exists(SHERLOCK_EXE)
+            or os.path.exists(str(_VENV_SCRIPTS / "sherlock"))
+            or bool(shutil.which("sherlock"))
+        )
+        if not getattr(sys, "frozen", False) and _has_cli:
+            try:
+                result = subprocess.run(
+                    _sherlock_cmd(username),
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                )
+                if result.returncode == 0:
+                    print("[+] Sherlock scan completed")
+                else:
+                    print(f"[!] Sherlock returned code {result.returncode}: {result.stderr[:200]}")
+            except FileNotFoundError:
+                print("[*] Sherlock CLI missing — falling back to bundled Python engine")
+                try:
+                    _run_sherlock_inprocess(username)
+                except Exception as e2:
+                    print(f"[X] Error running bundled Sherlock: {e2}")
+                    return []
+            except subprocess.TimeoutExpired:
+                print("[X] Sherlock timed out after 5 minutes")
+                return []
+            except Exception as e:
+                print(f"[X] Error running Sherlock: {e}")
+                return []
+        else:
+            try:
+                ok = _run_sherlock_inprocess(username)
+                if ok:
+                    print("[+] Sherlock scan completed (built-in engine)")
+            except Exception as e:
+                print(f"[X] Error running built-in Sherlock engine: {e}")
+                return []
 
     if not csv_path.exists():
         print(f"[X] Sherlock CSV not found after scan: {csv_path}")

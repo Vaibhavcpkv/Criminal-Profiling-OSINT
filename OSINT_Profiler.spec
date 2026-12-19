@@ -11,7 +11,7 @@ Output:  dist\OSINT_Profiler\OSINT_Profiler.exe
 """
 
 import os, sys
-from PyInstaller.utils.hooks import collect_submodules, collect_data_files
+from PyInstaller.utils.hooks import collect_all, collect_submodules, collect_data_files
 
 # ── Project root ────────────────────────────────────────────────────────────
 PROJ = os.path.abspath(".")
@@ -201,10 +201,14 @@ datas = [
     (os.path.join(PROJ, "ui", "web"), os.path.join("ui", "web")),
 ]
 
-# Collect qtawesome icon font data files
+# Collect qtawesome icon font data files & full sherlock_project package (for frozen .exe)
 datas += collect_data_files("qtawesome")
+binaries = []
 try:
-    datas += collect_data_files("sherlock_project")
+    _sp_datas, _sp_bins, _sp_hidden = collect_all("sherlock_project")
+    datas += _sp_datas
+    binaries += _sp_bins
+    hiddenimports += _sp_hidden
 except Exception:
     pass
 
@@ -213,7 +217,7 @@ except Exception:
 a = Analysis(
     [os.path.join(PROJ, "main.py")],
     pathex=[PROJ],
-    binaries=[],
+    binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

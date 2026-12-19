@@ -37,47 +37,65 @@ def _try_fxtwitter_api(username: str) -> dict | None:
             "joined": None,
             "tweets": [],
         }
-    try:
-        r = requests.get(
-            f"https://api.fxtwitter.com/{clean}",
-            headers={"User-Agent": "OSINT-Profiler/2.1", "Accept": "application/json"},
-            timeout=10,
-        )
-        ctype = (r.headers.get("Content-Type") or "").lower()
-        if "json" not in ctype and not r.text.lstrip().startswith("{"):
-            return None
-        payload = r.json()
-        code = payload.get("code", r.status_code)
-        if r.status_code == 404 or code == 404:
-            print(f"[!] Twitter/X: @{clean} confirmed not found (404).")
-            return {
-                "display_name": None,
-                "bio": None,
-                "followers": None,
-                "following": None,
-                "location": None,
-                "joined": None,
-                "tweets": [],
-            }
-        if r.status_code == 200 and code == 200 and isinstance(payload.get("user"), dict):
-            u = payload["user"]
-            print(
-                f"[+] Twitter/X: found @{u.get('screen_name', clean)} ({u.get('followers', 0)} followers)"
+    for endpoint in (
+        f"https://api.fxtwitter.com/{clean}",
+        f"https://api.vxtwitter.com/{clean}",
+    ):
+        try:
+            r = requests.get(
+                endpoint,
+                headers={"User-Agent": "OSINT-Profiler/2.1", "Accept": "application/json"},
+                timeout=12,
             )
-            return {
-                "display_name": u.get("name") or clean,
-                "bio": u.get("description") or None,
-                "followers": u.get("followers"),
-                "following": u.get("following"),
-                "location": u.get("location") or None,
-                "joined": u.get("joined") or None,
-                "tweets_count": u.get("tweets"),
-                "website": u.get("website") or None,
-                "avatar_url": u.get("avatar_url") or None,
-                "tweets": [],
-            }
-    except Exception as e:
-        print(f"[!] Twitter fast API lookup unavailable ({e}) — falling back...")
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            if "json" not in ctype and not r.text.lstrip().startswith("{"):
+                continue
+            payload = r.json()
+            code = payload.get("code", r.status_code)
+            if r.status_code == 404 or code == 404:
+                print(f"[!] Twitter/X: @{clean} confirmed not found (404).")
+                return {
+                    "display_name": None,
+                    "bio": None,
+                    "followers": None,
+                    "following": None,
+                    "location": None,
+                    "joined": None,
+                    "tweets": [],
+                }
+            u = (
+                payload.get("user")
+                if isinstance(payload.get("user"), dict)
+                else (payload if payload.get("screen_name") else None)
+            )
+            if r.status_code == 200 and u:
+                followers = (
+                    u.get("followers")
+                    if u.get("followers") is not None
+                    else u.get("followers_count")
+                )
+                following = (
+                    u.get("following")
+                    if u.get("following") is not None
+                    else u.get("following_count")
+                )
+                print(
+                    f"[+] Twitter/X: found @{u.get('screen_name', clean)} ({followers or 0} followers)"
+                )
+                return {
+                    "display_name": u.get("name") or clean,
+                    "bio": u.get("description") or None,
+                    "followers": followers,
+                    "following": following,
+                    "location": u.get("location") or None,
+                    "joined": u.get("joined") or u.get("created_at") or None,
+                    "tweets_count": u.get("tweets") or u.get("statuses_count"),
+                    "website": u.get("website") or None,
+                    "avatar_url": u.get("avatar_url") or u.get("profile_image_url") or None,
+                    "tweets": [],
+                }
+        except Exception as e:
+            print(f"[!] Twitter fast API mirror unavailable ({e}) — trying next...")
     return None
 
 
