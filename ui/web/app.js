@@ -181,13 +181,27 @@ function initConstellationCanvas() {
     };
   });
 
-  function frame() {
+  let lastFrame = 0;
+  let cachedTheme = "";
+  let c1 = "164,145,223";
+  let c2 = "134,188,142";
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    // Smooth 30fps cap prevents QtWebEngine GPU compositor thrashing on Windows
+    if (now - lastFrame < 33) return;
+    lastFrame = now;
+
+    if (cachedTheme !== STATE.theme) {
+      cachedTheme = STATE.theme;
+      const cs = getComputedStyle(document.documentElement);
+      c1 = (cs.getPropertyValue("--particle-rgb") || "164,145,223").trim();
+      c2 = (cs.getPropertyValue("--particle-alt-rgb") || "134,188,142").trim();
+    }
+
     ctx.clearRect(0, 0, w, h);
-    const cs = getComputedStyle(document.documentElement);
-    const c1 = (cs.getPropertyValue("--particle-rgb") || "164,145,223").trim();
-    const c2 = (cs.getPropertyValue("--particle-alt-rgb") || "134,188,142").trim();
     const active = STATE.scanning || STATE.imgScanning;
-    const speedMult = active ? 2.6 : 1.0;
+    const speedMult = active ? 2.4 : 1.0;
     const pxOff = mouse.x > 0 ? ((mouse.x / Math.max(1, w)) - 0.5) * 18 : 0;
     const pyOff = mouse.y > 0 ? ((mouse.y / Math.max(1, h)) - 0.5) * 14 : 0;
 
@@ -204,7 +218,7 @@ function initConstellationCanvas() {
 
     // Expanding radar wave during active scan
     if (active) {
-      pulseRadius = (pulseRadius + 3.8) % Math.max(w, h);
+      pulseRadius = (pulseRadius + 5.2) % Math.max(w, h);
       ctx.beginPath();
       ctx.arc(w * 0.55, h * 0.36, pulseRadius, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${c1}, ${Math.max(0, 0.25 * (1 - pulseRadius / Math.max(w, h)))})`;
@@ -212,11 +226,11 @@ function initConstellationCanvas() {
       ctx.stroke();
     }
 
-    const nowT = performance.now() * 0.001;
+    const nowT = now * 0.001;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      n.x += n.vx * speedMult;
-      n.y += n.vy * speedMult;
+      n.x += n.vx * speedMult * 1.6;
+      n.y += n.vy * speedMult * 1.6;
       if (n.x < 0 || n.x > w) n.vx *= -1;
       if (n.y < 0 || n.y > h) n.vy *= -1;
 
@@ -271,7 +285,6 @@ function initConstellationCanvas() {
         ctx.stroke();
       }
     }
-    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }

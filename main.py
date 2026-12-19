@@ -13,6 +13,16 @@ import sys
 if getattr(sys, "frozen", False):
     os.chdir(os.path.dirname(sys.executable))
 
+# ── Prevent random QtWebEngine blinking on Windows 11 hybrid-GPU systems ─────
+# Chromium's DirectComposition overlay inside PyQt6 QWebEngineView causes
+# periodic random flashes when animating canvas/CSS on Windows 11 laptops.
+if sys.platform == "win32":
+    _existing_flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+    if "--disable-direct-composition" not in _existing_flags:
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (
+            _existing_flags + " --disable-direct-composition"
+        ).strip()
+
 
 # ── Dependency check — runs before ANY other import ──────────────────────────
 def _check_dependencies():
