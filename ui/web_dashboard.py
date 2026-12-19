@@ -937,7 +937,7 @@ class DashboardBridge(QObject):
                     p = _settings.BASE_DIR / p
                 if not p.exists():
                     p.mkdir(parents=True, exist_ok=True)
-                os.startfile(str(p))  # type: ignore[attr-defined]
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(p.resolve())))
             except Exception as e:
                 self._emit_toast("error", f"Could not open: {e}")
 
@@ -1341,7 +1341,10 @@ class DashboardBridge(QObject):
 
             path = generate_pdf_report(sid)
             self._emit_toast("success", f"PDF Report saved & opening: {Path(path).name}")
-            QTimer.singleShot(50, lambda p=path: os.startfile(p))  # type: ignore[attr-defined]
+            QTimer.singleShot(
+                50,
+                lambda p=path: QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(p).resolve()))),
+            )
             return _jdump({"ok": True, "path": str(path), "name": Path(path).name})
         except Exception as e:
             self._emit_toast("error", f"PDF generation failed: {e}")

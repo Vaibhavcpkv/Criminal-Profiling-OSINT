@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import configparser
 import json
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -182,6 +183,13 @@ SERVICE_DEFS: list[dict] = [
 ]
 
 
+def _instaloader_session_dir() -> Path:
+    """Return Instaloader's session directory across Windows, Linux, and macOS."""
+    if os.name == "nt":
+        return Path.home() / "AppData" / "Local" / "Instaloader"
+    return Path.home() / ".config" / "instaloader"
+
+
 def get_static_health() -> list[dict]:
     """Instant (<5 ms) configuration check without making network requests."""
     _settings.reload_settings()
@@ -248,7 +256,7 @@ def get_static_health() -> list[dict]:
             )
             continue
         if sid == "instagram":
-            sess_dir = Path.home() / "AppData" / "Local" / "Instaloader"
+            sess_dir = _instaloader_session_dir()
             sess_files = list(sess_dir.glob("session-*")) if sess_dir.exists() else []
             has_any = is_cfg or bool(sess_files)
             label = (
@@ -367,7 +375,7 @@ def _probe_one(item: dict, cp: configparser.ConfigParser) -> dict:
 
         if sid == "instagram":
             user = g("INSTAGRAM_API", "USERNAME")
-            sess_dir = Path.home() / "AppData" / "Local" / "Instaloader"
+            sess_dir = _instaloader_session_dir()
             sess_files = list(sess_dir.glob("session-*")) if sess_dir.exists() else []
             target_user = (
                 user

@@ -1,0 +1,73 @@
+name: Build Linux Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to attach the Linux package to"
+        required: true
+        default: "v2.1.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Standalone Linux Binary (Ubuntu)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system Qt / X11 libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
+            libdbus-1-3 libnss3 libasound2t64 || sudo apt-get install -y \
+            libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
+            libdbus-1-3 libnss3 libasound2
+
+      - name: Install Python & PyInstaller dependencies (Linux core suite)
+        run: |
+          python -m pip install --upgrade pip
+          pip install \
+            pyinstaller \
+            PyQt6 PyQt6-WebEngine qtawesome \
+            SQLAlchemy==2.0.36 argon2-cffi pyotp qrcode[pil] \
+            requests beautifulsoup4 lxml \
+            phonenumbers dnspython python-whois \
+            reportlab matplotlib numpy Pillow \
+            praw shodan instaloader sherlock-project \
+            selenium webdriver-manager duckduckgo-search \
+            plotly pyvis python-dotenv
+
+      - name: Build OSINT_Profiler Linux bundle
+        run: |
+          pyinstaller --clean --noconfirm OSINT_Profiler.spec
+          cp config.example.ini dist/OSINT_Profiler/config.example.ini
+          cp README.md dist/OSINT_Profiler/README.md
+          chmod +x dist/OSINT_Profiler/OSINT_Profiler
+          cd dist
+          tar -czf OSINT_Profiler_v2.1_Linux.tar.gz OSINT_Profiler
+          ls -lh OSINT_Profiler_v2.1_Linux.tar.gz
+
+      - name: Upload Linux package to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "OSINT Profiler $TAG" --notes "Automated Linux + Windows release."
+          fi
+          gh release upload "$TAG" dist/OSINT_Profiler_v2.1_Linux.tar.gz --clobber
