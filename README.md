@@ -60,17 +60,14 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Configure Optional API Keys
-```powershell
-copy config.example.ini config.ini
-```
-Most core OSINT engines work **out of the box with zero API keys**. Open `config.ini` (or use the in-app **API & Login Health** tab) to optionally add tokens for GitHub (5,000 req/hr), Reddit OAuth, IntelX, ipinfo.io, SerpAPI, LinkedIn (`li_at`), or a spare Instagram account.
-
-### 3. Launch
+### 2. Launch
 ```powershell
 python main.py
 ```
 On first launch, create your local Admin account via the built-in Setup screen.
+
+### 3. Configure Optional API Keys (In-App GUI)
+No manual config file setup is required — **30+ key-free OSINT engines work immediately**. Whenever you want higher rate limits or extra platforms (GitHub 5,000 req/hr, Reddit OAuth, IntelX, ipinfo.io, SerpAPI, LinkedIn `li_at`, or a spare Instagram session), simply open the in-app **API & Login Health** tab and save your keys directly (the app creates and updates `config.ini` automatically; `config.example.ini` is also provided as a reference template).
 
 ---
 
