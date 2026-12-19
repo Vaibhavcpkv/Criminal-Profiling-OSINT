@@ -31,6 +31,19 @@ A modern desktop **Open Source Intelligence (OSINT)** and digital profiling appl
 
 ---
 
+## Download & Run (Windows `.exe` — No Python Needed)
+
+Want to run **OSINT Profiler** immediately without installing Python or coding tools?
+
+1. Go to the [**Latest Release**](https://github.com/Vaibhavcpkv/Criminal-Profiling-OSINT/releases/latest) page and download **`OSINT_Profiler_v2.1_Windows.zip`**.
+2. Right-click the downloaded `.zip` file → **Extract All**.
+3. Open the extracted `OSINT_Profiler` folder and double-click **`OSINT_Profiler.exe`**.
+   *(If Windows SmartScreen prompts on first run, click **More info → Run anyway**.)*
+4. Create your local **Admin username & password** on the welcome screen and start scanning immediately — **30+ key-free OSINT engines work out of the box**!
+   *(Optional: open the in-app **API & Login Health** tab anytime to add optional API keys or refresh sessions.)*
+
+---
+
 ## Quick Start (From Source)
 
 ### Prerequisites
