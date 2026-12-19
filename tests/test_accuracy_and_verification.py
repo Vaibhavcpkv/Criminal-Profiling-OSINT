@@ -168,6 +168,7 @@ class TestSherlockVerificationClassification:
         assert by_plat["BabyRu"]["confidence_level"] == "low"
 
 
+@pytest.mark.gui
 class TestCardAndConclusionMetadata:
     def test_cybercard_parses_string_extra_json(self, qtbot):
         from ui.widgets.cyber_card import CyberCard
